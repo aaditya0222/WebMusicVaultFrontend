@@ -95,8 +95,8 @@ export function AllSignupMethods() {
 
               <FieldGroup>
                 <FieldSeparator>Or </FieldSeparator>
-                <Button type="submit" className="w-full">
-                  <Link href={"/signup/email"}>Sign up with email</Link>
+                <Button asChild className="w-full">
+                  <Link href="/signup/email">Sign up with email</Link>
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account? <Link href="/login">Login</Link>

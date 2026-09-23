@@ -104,7 +104,7 @@ const Page = () => {
     }
   };
 
-  const editEmailHref = purpose === "set-password" ? "/login" : "/enter-email";
+  const editEmailHref = `/enter-email?purpose=${purpose}`;
   return (
     <VerifyEmailForm
       onSubmit={onSubmit}

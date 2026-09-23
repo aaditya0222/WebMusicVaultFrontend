@@ -31,11 +31,13 @@ export function SetPasswordForm({
   purpose,
 }: SetPasswordFormProps) {
   const { handleSubmit, register } = form;
-  const { errors } = useFormState({ control: form.control });
+  const { errors, isSubmitting } = useFormState({ control: form.control });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const backHref = `/enter-email?purpose=${purpose}`;
+  const backHref = purpose
+    ? `/enter-email?purpose=${purpose}`
+    : "/enter-email";
   return (
     <Card>
       <CardHeader>
@@ -127,8 +129,12 @@ export function SetPasswordForm({
                 )}
               </Field>
               <Field>
-                <Button type="submit" className="w-full">
-                  Set Password
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Saving..." : "Set Password"}
                 </Button>
               </Field>
             </FieldGroup>

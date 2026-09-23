@@ -24,7 +24,7 @@ const Page = () => {
       confirmPassword: "",
     },
   });
-  const purpose = searchParams?.get("purpose") as Purpose;
+  const purpose = (searchParams?.get("purpose") as Purpose) ?? "edit-password";
 
   const onSubmit: SubmitHandler<SetPasswordSchemaType> = async (data) => {
     try {

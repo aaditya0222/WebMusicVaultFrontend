@@ -14,6 +14,7 @@ import {
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
   Card,
@@ -43,6 +44,18 @@ export function VerifyEmailForm({
 
   const otp = useWatch({ control, name: "otp" });
   const isIncomplete = (otp?.length ?? 0) < 6;
+
+  const [isResending, setIsResending] = useState(false);
+
+  const handleResend = async () => {
+    if (isResending || isSubmitting) return;
+    setIsResending(true);
+    try {
+      await resendOtp();
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
@@ -111,10 +124,11 @@ export function VerifyEmailForm({
                 Didn&apos;t receive a code?{" "}
                 <button
                   type="button"
-                  onClick={() => resendOtp()}
-                  className="underline underline-offset-4 hover:text-primary"
+                  onClick={handleResend}
+                  disabled={isResending || isSubmitting}
+                  className="underline underline-offset-4 hover:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Resend
+                  {isResending ? "Sending..." : "Resend"}
                 </button>
               </p>
               {purpose !== "verify-email" && (

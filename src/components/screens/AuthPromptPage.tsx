@@ -6,14 +6,18 @@ import { toastList } from "@/utils/toastList";
 import { useRouter } from "next/navigation";
 interface AuthPromptPageProps {
   feature?: string;
+  showHeader?: boolean;
 }
 
-const AuthPromptPage = ({ feature = "This page" }: AuthPromptPageProps) => {
+const AuthPromptPage = ({
+  feature = "This page",
+  showHeader = true,
+}: AuthPromptPageProps) => {
   const router = useRouter();
 
   return (
     <>
-      <AuthNavbar />
+      {showHeader && <AuthNavbar />}
       <div className="flex min-h-svh w-full items-center justify-center px-5 py-10">
         <div className="w-full max-w-md flex flex-col items-center gap-5 text-center">
           <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center shrink-0">

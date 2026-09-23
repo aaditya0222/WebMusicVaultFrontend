@@ -7,11 +7,13 @@ import AuthPromptPage from "./screens/AuthPromptPage";
 interface ProtectedLayoutProps {
   children: React.ReactNode;
   skeleton?: React.ReactNode;
+  showHeader?: boolean;
 }
 
 const ProtectedLayout: React.FC<ProtectedLayoutProps> = ({
   children,
   skeleton,
+  showHeader = true,
 }) => {
   const shouldFetchUser = useAppSelector((state) => state.auth.shouldFetchUser);
   const user = useAppSelector((state) => state.auth.user);
@@ -25,7 +27,7 @@ const ProtectedLayout: React.FC<ProtectedLayoutProps> = ({
       </div>
     );
 
-  if (!user) return <AuthPromptPage />;
+  if (!user) return <AuthPromptPage showHeader={showHeader} />;
 
   return <>{children}</>;
 };

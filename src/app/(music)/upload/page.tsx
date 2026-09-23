@@ -35,7 +35,7 @@ export default function UploadPage() {
     songs.every((s) => s.status !== "idle" && s.status !== "uploading");
 
   return (
-    <ProtectedLayout>
+    <ProtectedLayout showHeader={false}>
       <div
         className={`min-h-screen bg-transparent flex justify-center items-start px-4 overflow-y-auto pt-4 ${
           playingSong ? "pb-44" : "pb-32"

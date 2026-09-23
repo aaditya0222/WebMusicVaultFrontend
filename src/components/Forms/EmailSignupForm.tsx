@@ -39,7 +39,7 @@ export function EmailSignupForm({
   checkUsernameValidity,
 }: EmailSignupFormProps) {
   const { handleSubmit, register } = form;
-  const { errors } = useFormState({ control: form.control });
+  const { errors, isSubmitting } = useFormState({ control: form.control });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -47,7 +47,7 @@ export function EmailSignupForm({
     <Card>
       <CardHeader>
         <Button variant="ghost" asChild className="w-fit -ml-2 mb-2">
-          <Link href="/login">
+          <Link href="/signup">
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
           </Link>
         </Button>
@@ -67,7 +67,7 @@ export function EmailSignupForm({
                   id="displayName"
                   type="text"
                   placeholder="John Doe"
-                  onBlur={() => onDisplayNameBlur()}
+                  onBlur={() => { if (!isSubmitting) onDisplayNameBlur(); }}
                 />
                 {errors.displayName && (
                   <p className="text-sm text-red-500 mt-1">
@@ -98,7 +98,7 @@ export function EmailSignupForm({
                     type="text"
                     placeholder="johndoe123"
                     className="w-full pr-10"
-                    onBlur={() => checkUsernameValidity()}
+                    onBlur={() => { if (!isSubmitting) checkUsernameValidity(); }}
                   />
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 gap-1.5 ">
                     {/* {isChecking ? (
@@ -115,9 +115,9 @@ export function EmailSignupForm({
                       <CircleX className="w-5 h-5 shrink-0 text-red-500" />
                     )}
                     <RotateCw
-                      className={`w-5 h-5 shrink-0 text-muted-foreground`}
+                      className={`w-5 h-5 shrink-0 ${isSubmitting ? "text-muted-foreground/40" : "text-muted-foreground cursor-pointer"}`}
                       onClick={() => {
-                        changeUsername(usernameIndex);
+                        if (!isSubmitting) changeUsername(usernameIndex);
                       }}
                     />
                   </div>
@@ -192,7 +192,9 @@ export function EmailSignupForm({
               </Field>
 
               <Field>
-                <Button type="submit">Create Account</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Creating account..." : "Create Account"}
+                </Button>
               </Field>
               <Field>
                 <FieldDescription className="px-6 text-center">

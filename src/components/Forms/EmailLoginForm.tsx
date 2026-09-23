@@ -26,7 +26,7 @@ interface EmailLoginFormProps {
 
 export function EmailLoginForm({ form, onSubmit }: EmailLoginFormProps) {
   const { handleSubmit, register } = form;
-  const { errors } = useFormState({ control: form.control });
+  const { errors, isSubmitting } = useFormState({ control: form.control });
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -65,7 +65,7 @@ export function EmailLoginForm({ form, onSubmit }: EmailLoginFormProps) {
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
                   <a
-                    href="/enter-email"
+                    href="/enter-email?purpose=edit-password"
                     className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                   >
                     Forgot your password?
@@ -98,7 +98,9 @@ export function EmailLoginForm({ form, onSubmit }: EmailLoginFormProps) {
                 )}
               </Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Logging in..." : "Login"}
+                </Button>
               </Field>
             </FieldGroup>
             <FieldDescription className="px-6 text-center">

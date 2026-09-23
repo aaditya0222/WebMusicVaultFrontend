@@ -28,10 +28,7 @@ import {
 } from "@/lib/schemas/user.schema";
 import { useAppDispatch } from "@/store/hook";
 import { setUserData } from "@/reduxSlices/auth.slice";
-import {
-  updateUser,
-  UpdateUserPayload,
-} from "@/services/user.services";
+import { updateUser, UpdateUserPayload } from "@/services/user.services";
 import { showToast } from "@/hooks/useToast";
 
 interface AccountPageProps {
@@ -180,7 +177,7 @@ export default function AccountCard({ data }: AccountPageProps) {
 
   return (
     <>
-      <div className="min-h-screen bg-[#5520A5] pt-2 pb-20 px-4 md:px-8">
+      <div className="min-h-screen bg-[#5520A5] pt-2 pb-20 px-4 md:px-8 overflow-y-auto no-scrollbar">
         <div className="max-w-lg mx-auto flex flex-col gap-4">
           {/* Header */}
           <div className="flex items-center justify-between">
@@ -243,7 +240,10 @@ export default function AccountCard({ data }: AccountPageProps) {
                       aria-label="Change profile picture"
                       className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
                     >
-                      <Camera className="w-6 h-6 text-white" aria-hidden="true" />
+                      <Camera
+                        className="w-6 h-6 text-white"
+                        aria-hidden="true"
+                      />
                     </button>
                     {/* Always-visible affordance: the hover overlay above is
                         unreachable on touch devices, so mobile users get a
@@ -254,7 +254,10 @@ export default function AccountCard({ data }: AccountPageProps) {
                       aria-label="Change profile picture"
                       className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-purple-600 border-2 border-[#5520A5] flex items-center justify-center shadow-md cursor-pointer hover:bg-purple-500 active:scale-95 transition-all"
                     >
-                      <Camera className="w-4 h-4 text-white" aria-hidden="true" />
+                      <Camera
+                        className="w-4 h-4 text-white"
+                        aria-hidden="true"
+                      />
                     </button>
                     <input
                       ref={avatarInputRef}
@@ -298,7 +301,9 @@ export default function AccountCard({ data }: AccountPageProps) {
           {isEditing && (
             <Card className="rounded-2xl border-white/10 bg-gradient-to-tr from-purple-900/95 via-purple-800/95 to-purple-700/95">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-white">Edit Profile</CardTitle>
+                <CardTitle className="text-sm text-white">
+                  Edit Profile
+                </CardTitle>
                 <p className="text-xs text-purple-200/70">
                   You can change your display name, username and profile photo.
                 </p>
@@ -312,14 +317,14 @@ export default function AccountCard({ data }: AccountPageProps) {
                   {/* Email is shown read-only so users know it's intentionally
                       not editable, not missing from the form. */}
                   <Field>
-                    <FieldLabel
-                      htmlFor="email"
-                      className="text-purple-200/70"
-                    >
+                    <FieldLabel htmlFor="email" className="text-purple-200/70">
                       Email
                     </FieldLabel>
                     <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 opacity-75">
-                      <Mail className="w-4 h-4 text-purple-300 shrink-0" aria-hidden="true" />
+                      <Mail
+                        className="w-4 h-4 text-purple-300 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span className="text-sm text-white/80 truncate flex-1">
                         {data.email}
                       </span>
@@ -328,7 +333,9 @@ export default function AccountCard({ data }: AccountPageProps) {
                         aria-label="Locked"
                       />
                     </div>
-                    <FieldDescription>Email can&apos;t be changed.</FieldDescription>
+                    <FieldDescription>
+                      Email can&apos;t be changed.
+                    </FieldDescription>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="displayName">Display Name</FieldLabel>
@@ -433,18 +440,14 @@ export default function AccountCard({ data }: AccountPageProps) {
                   <p className="text-2xl font-bold text-white">
                     {data.uploadedSongs ?? 0}
                   </p>
-                  <p className="text-xs text-purple-200/70">
-                    Uploaded Songs
-                  </p>
+                  <p className="text-xs text-purple-200/70">Uploaded Songs</p>
                 </div>
                 <div className="flex flex-col items-center gap-1 p-3 rounded-xl bg-white/5 border border-white/10">
                   <Heart className="w-5 h-5 text-rose-400" />
                   <p className="text-2xl font-bold text-white">
                     {data.favouriteSongs ?? 0}
                   </p>
-                  <p className="text-xs text-purple-200/70">
-                    Favourite Songs
-                  </p>
+                  <p className="text-xs text-purple-200/70">Favourite Songs</p>
                 </div>
               </CardContent>
             </Card>
@@ -461,9 +464,7 @@ export default function AccountCard({ data }: AccountPageProps) {
                   <p className="text-base font-semibold text-white">
                     Analytics
                   </p>
-                  <p className="text-sm text-purple-200/70">
-                    Coming in v3
-                  </p>
+                  <p className="text-sm text-purple-200/70">Coming in v3</p>
                 </div>
                 <p className="text-xs text-purple-200/70 max-w-xs">
                   Track your listening habits, top artists, and more — coming

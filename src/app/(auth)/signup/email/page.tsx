@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { EmailSignupForm } from "@/components/Forms/EmailSignupForm";
 import { useForm, SubmitHandler } from "react-hook-form";
 import {
@@ -10,7 +10,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "@/lib/schemas/auth.schema";
 import { RegisterSchemaType } from "@/lib/schemas/auth.schema";
-import { signup } from "@/reduxSlices/auth.slice";
+import { signup, toggleShouldAccessAuthLayer, setShouldFetchUser, setUserData } from "@/reduxSlices/auth.slice";
 import { useAppDispatch } from "@/store/hook";
 import { useRouter } from "next/navigation";
 import { reqOtp } from "@/utils/reqOtp";
@@ -27,6 +27,9 @@ export default function Page() {
       dispatch(setLoading(true));
       const { accessToken, user } = await signupService(data);
       dispatch(signup({ user, accessToken }));
+      dispatch(toggleShouldAccessAuthLayer(false));
+      dispatch(setShouldFetchUser(false));
+      dispatch(setUserData(user));
       const res = await reqOtp({
         identifier: user.email,
         purpose: "verify-email",
@@ -52,7 +55,7 @@ export default function Page() {
           break;
         case StatusCode.Forbidden:
           if (code === ErrorCode.GOOGLE_ACCOUNT) {
-            router.push(`/password?identifier=${data.email}`);
+            router.push(`/password?identifier=${data.email}&purpose=set-password`);
             toastList.googleAccount();
           }
           break;
@@ -87,9 +90,10 @@ export default function Page() {
     },
   });
 
-  const [usernameIndex, setUsernameIndex] = useState(1);
+  const [usernameIndex, setUsernameIndex] = useState(0);
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
   const [isUsernameValid, setIsUsernameValid] = useState<"ok" | "notOk">();
+  const isCheckingUsernameRef = useRef(false);
 
   const fetchUsernameSuggestions = async () => {
     const isDisplayNameValid = await form.trigger("displayName");
@@ -108,21 +112,26 @@ export default function Page() {
   const checkUsernameValidity = async () => {
     let isValid = await form.trigger("username");
     if (!isValid) return;
+    if (isCheckingUsernameRef.current) return;
     const username = form.getValues("username");
     //here the case can come when the user enters a username which was sent by the backend but some other person used that in the meanwhile, i can like reverify that username also but i am gonna skip those for now.I am only going to verify username touched by the user.
     if (usernameSuggestions.includes(username)) {
       setIsUsernameValid("ok");
     }
-    isValid = await verifyUsername(username);
-    setIsUsernameValid(isValid ? "ok" : "notOk");
+    isCheckingUsernameRef.current = true;
+    try {
+      isValid = await verifyUsername(username);
+      setIsUsernameValid(isValid ? "ok" : "notOk");
+    } finally {
+      isCheckingUsernameRef.current = false;
+    }
   };
 
   const changeUsername = (n: number) => {
-    setUsernameIndex(usernameIndex + 1);
-    if (n === usernameSuggestions.length) {
-      setUsernameIndex(0);
-    }
-    form.setValue("username", usernameSuggestions[n]);
+    if (usernameSuggestions.length === 0) return;
+    const next = (n + 1) % usernameSuggestions.length;
+    setUsernameIndex(next);
+    form.setValue("username", usernameSuggestions[next]);
   };
 
   return (
