@@ -62,7 +62,7 @@ const UnavailableYet: React.FC = () => {
         <Button
           variant="outline"
           onClick={() => router.back()}
-          className="tracking-widest uppercase border-white/20 hover:border-purple-500 hover:text-purple-400 hover:bg-transparent transition-all duration-300"
+          className="tracking-widest uppercase border-white/20 hover:border-purple-500 hover:text-purple-400 hover:bg-transparent active:scale-95 transition-all duration-300"
         >
           ← Go Back
         </Button>

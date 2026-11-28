@@ -106,7 +106,7 @@ const MusicPage: React.FC = () => {
         />
       )}
 
-      {error && (
+      {(error || loading) && (
         <p className="text-center mt-4 text-purple-200 whitespace-pre-line">
           {statusText}
         </p>

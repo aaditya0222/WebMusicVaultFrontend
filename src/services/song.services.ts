@@ -93,14 +93,6 @@ const getSongsLength = async (): Promise<number> => {
   return response.data.totalNumOfSongs;
 };
 
-const getRandomSong = async (count: number = 10): Promise<Song[]> => {
-  const response = await api.get(`/song/random/${count}`);
-  if (response.data.status !== 200) {
-    throw new Error(response.data.message || "Failed to get random song");
-  }
-  return response.data.data;
-};
-
 const getSongWithId = async (id: string): Promise<Song> => {
   const response = await api.get(`/song/${id}`);
   if (response.data.status !== 200) {
@@ -216,16 +208,41 @@ const togglePinSong = async (id: string, pin: boolean): Promise<string> => {
   return response.data.message || (pin ? "Pinned song" : "Unpinned song");
 };
 
+// ── Shuffle feed (see backend/errors.md contract table) ─────────────────────
+// All song ids in the DB, newest-first (ids-only projection). The client
+// shuffles this list itself and hydrates pages of ≤25 via getSongsByIds —
+// one cheap ids query upfront instead of unbounded random batches.
+const getAllSongIds = async (): Promise<string[]> => {
+  const response = await api.get("/song/ids");
+  if (response.data.status !== 200) {
+    throw new Error(response.data.message || "Failed to get song ids");
+  }
+  return response.data.data.songIds;
+};
+
+// Hydrate a specific set of songs. The backend returns them in the EXACT
+// request order, so the client's shuffled order is preserved. Ids that no
+// longer exist (deleted songs) are silently dropped — the response may be
+// shorter than the request; callers must not assume counts match.
+const getSongsByIds = async (songIds: string[]): Promise<Song[]> => {
+  const response = await api.post("/song/by-ids", { songIds });
+  if (response.data.status !== 200) {
+    throw new Error(response.data.message || "Failed to get songs by ids");
+  }
+  return response.data.data.songs;
+};
+
 export {
   getSongs,
   deleteSong,
   searchSong,
   getSongsLength,
-  getRandomSong,
   toggleAddToFav,
   getSongWithId,
   uploadSong,
   updateSong,
   getPinnedSongs,
   togglePinSong,
+  getAllSongIds,
+  getSongsByIds,
 };

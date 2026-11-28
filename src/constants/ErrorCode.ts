@@ -14,4 +14,8 @@ export enum ErrorCode {
   // System
   MAINTENANCE_MODE = "MAINTENANCE_MODE",
   RATE_LIMITED = "RATE_LIMITED",
+
+  // Duplicate-request idempotency (double-tap races) — catch blocks treat
+  // this code as "the operation already succeeded", silently accepting it
+  DUPLICATE_REQUEST = "DUPLICATE_REQUEST",
 }

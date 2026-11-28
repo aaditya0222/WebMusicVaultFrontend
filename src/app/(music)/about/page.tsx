@@ -104,15 +104,12 @@ const About = () => {
           <div className="space-y-4 text-purple-300/80 text-base leading-relaxed max-w-2xl mx-auto px-4">
             <p>
               WebMusicVault (WmV) is my first fullstack project where you can
-              listen to my songs with different player options. It&apos;s live
-              and can be used by people out there or at least me and my loved
-              ones.
+              listen to my songs with different player options.
             </p>
 
             <p>
-              This is version 3 of this site which is going to be completed in
-              some days. Anyways, it still works without full completion🙂. You
-              can use this if you like my music taste :).
+              This is version 3 of this app. I use it when i need and...maybe my
+              loved ones use this too. Besides them, idc what others think.
             </p>
 
             <div className="pt-2 text-purple-200/70">
@@ -121,7 +118,8 @@ const About = () => {
               </p>
 
               <p className="text-pink-300 font-semibold mt-1 animate-pulse">
-                “Aadhi zindagi aapko manane mein, baaki aadhi aapke saath. 💗”
+                “Aadhi zindagi aapko manane mein, baaki aadhi aapke saath. 💗
+                .--.”
               </p>
             </div>
           </div>

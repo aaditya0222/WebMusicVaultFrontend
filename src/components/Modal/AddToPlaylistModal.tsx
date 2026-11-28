@@ -168,7 +168,7 @@ const AddToPlaylistModal = () => {
                 type="button"
                 disabled={addingId !== null}
                 onClick={() => handleAddToPlaylist(playlist._id)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-purple-400/30 transition-all text-left disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-purple-400/30 active:scale-[0.99] active:bg-white/15 transition-all duration-150 text-left disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
               >
                 <div className="w-9 h-9 rounded-lg bg-purple-600 flex items-center justify-center shrink-0">
                   <ListMusic className="w-4 h-4 text-white" />
@@ -194,7 +194,7 @@ const AddToPlaylistModal = () => {
         <button
           type="button"
           onClick={handleCreateNew}
-          className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-white/10 border border-dashed border-white/20 rounded-xl text-white hover:bg-white/20 transition-all"
+          className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold bg-white/10 border border-dashed border-white/20 rounded-xl text-white hover:bg-white/20 active:scale-[0.98] active:bg-white/25 transition-all duration-150"
         >
           <ListPlus className="w-3.5 h-3.5" />
           Create new playlist

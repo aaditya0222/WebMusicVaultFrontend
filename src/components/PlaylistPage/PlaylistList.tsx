@@ -1,7 +1,9 @@
 "use client";
 import { useRef } from "react";
-import { ListMusic, Plus } from "lucide-react";
+import Link from "next/link";
+import { ListMusic, Plus, Globe, ChevronRight } from "lucide-react";
 import PlaylistCard from "@/components/PlaylistPage/PlaylistCard";
+import { LinkPending } from "@/components/ui/link-pending";
 import type { PlaylistsResponse, Playlist } from "@/services/playlist.services";
 import { useAppDispatch, useAppSelector } from "@/store/hook";
 import {
@@ -32,6 +34,9 @@ function buildItems(playlists: PlaylistsResponse) {
       items.push({ type: "card", key: p._id, playlist: p, height: CARD_HEIGHT });
     });
   }
+  // Fixed entry at the bottom → /playlist/more (the vault owner's other
+  // public playlists). Not a real playlist card — always present.
+  items.push({ type: "more", key: "more-default", height: CARD_HEIGHT });
   return items;
 }
 
@@ -112,6 +117,33 @@ const PlaylistList: React.FC<PlaylistListProps> = ({ playlists }) => {
               >
                 {item.type === "label" ? (
                   <p className="text-xs text-purple-300/60 uppercase tracking-widest mb-3">{item.label}</p>
+                ) : item.type === "more" ? (
+                  <Link
+                    href="/playlist/more"
+                    prefetch
+                    aria-label="See more default playlists"
+                    className="group relative block w-full rounded-xl bg-white/5 border border-white/10 hover:bg-[#6b30c2]/40 hover:border-purple-400/30 active:scale-[0.99] active:bg-[#6b30c2]/60 transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
+                  >
+                    <span className="flex items-center gap-4 px-4 py-3 text-left">
+                      <span className="w-11 h-11 rounded-lg bg-purple-600/60 flex items-center justify-center shrink-0 group-hover:bg-purple-500 transition-colors">
+                        <Globe className="w-5 h-5 text-white" aria-hidden="true" />
+                      </span>
+                      <span className="flex flex-col flex-1 min-w-0">
+                        <span className="font-semibold text-white truncate">More default playlists</span>
+                        <span className="text-xs text-purple-300 truncate">
+                          The vault owner&apos;s other public playlists
+                        </span>
+                      </span>
+                      <ChevronRight
+                        className="w-4 h-4 text-purple-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <LinkPending
+                      variant="overlay"
+                      label="Opening more playlists"
+                    />
+                  </Link>
                 ) : (
                   <PlaylistCard playlist={item.playlist!} />
                 )}

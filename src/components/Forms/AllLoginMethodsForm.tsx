@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import {
   Card,
   CardContent,
@@ -91,12 +92,19 @@ export function AllLoginMethodsForm() {
               <FieldGroup>
                 <FieldSeparator>Or</FieldSeparator>
                 <Field>
-                  <Button asChild className="w-full">
-                    <Link href="/login/email">Log in with email</Link>
+                  <Button asChild className="w-full gap-2">
+                    <Link href="/login/email">
+                      Log in with email
+                      <LinkPending label="Opening email login" />
+                    </Link>
                   </Button>
                 </Field>
                 <FieldDescription className="px-6 text-center">
-                  New here? <Link href="/signup">Create an account</Link>
+                  New here?{" "}
+                  <Link href="/signup">
+                    Create an account
+                    <LinkPending label="Opening sign up" />
+                  </Link>
                 </FieldDescription>
               </FieldGroup>
             </FieldGroup>

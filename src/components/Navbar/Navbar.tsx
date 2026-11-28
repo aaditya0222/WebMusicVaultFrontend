@@ -95,11 +95,11 @@ const Navbar = () => {
               <Link
                 href="/search"
                 aria-label="Search"
-                className={
+                className={`flex items-center justify-center p-1 rounded-lg transition-all duration-200 active:scale-90 active:bg-white/10 ${
                   isSearchActive
-                    ? "flex items-center justify-center p-1 rounded-lg text-white bg-purple-600/40 border border-purple-400/30 transition-all"
-                    : "flex items-center justify-center p-1 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-200"
-                }
+                    ? "text-white bg-purple-600/40 border border-purple-400/30"
+                    : "text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10"
+                }`}
               >
                 <Search className="w-6   h-6" />
               </Link>
@@ -114,7 +114,7 @@ const Navbar = () => {
                 <button
                   onClick={handleLogout}
                   aria-label="Log out of your account"
-                  className="px-3 py-1.5 text-sm font-medium text-red-400 hover:text-red-300 transition-colors"
+                  className="px-3 py-1.5 text-sm font-medium text-red-400 hover:text-red-300 active:scale-95 transition-all duration-150"
                 >
                   Logout
                 </button>
@@ -149,7 +149,7 @@ const Navbar = () => {
                   key={to}
                   href={to}
                   onClick={() => setMoreOpen(false)}
-                  className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 border-b border-purple-500/10 transition-colors group"
+                  className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 active:bg-purple-500/20 border-b border-purple-500/10 transition-colors group"
                 >
                   <Icon className="w-4 h-4 text-purple-300/60 group-hover:text-purple-300 transition-colors" />
                   {name}
@@ -158,7 +158,7 @@ const Navbar = () => {
               {accessToken ? (
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left flex items-center gap-3 px-5 py-4 text-sm text-red-400 hover:bg-red-950/20 transition-colors group"
+                  className="w-full text-left flex items-center gap-3 px-5 py-4 text-sm text-red-400 hover:bg-red-950/20 active:bg-red-950/40 transition-colors group"
                 >
                   <LogOut className="w-4 h-4 text-red-400/60 group-hover:text-red-400 transition-colors" />
                   Logout
@@ -168,7 +168,7 @@ const Navbar = () => {
                   <Link
                     href="/login"
                     onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 border-b border-purple-500/10 transition-colors group"
+                    className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 active:bg-purple-500/20 border-b border-purple-500/10 transition-colors group"
                   >
                     <LogIn className="w-4 h-4 text-purple-300/60 group-hover:text-purple-300 transition-colors" />
                     Login
@@ -176,7 +176,7 @@ const Navbar = () => {
                   <Link
                     href="/signup"
                     onClick={() => setMoreOpen(false)}
-                    className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 border-b border-purple-500/10 transition-colors group"
+                    className="flex items-center gap-3 px-5 py-4 text-sm text-zinc-300 hover:bg-purple-500/10 active:bg-purple-500/20 border-b border-purple-500/10 transition-colors group"
                   >
                     <UserPlus className="w-4 h-4 text-purple-300/60 group-hover:text-purple-300 transition-colors" />
                     Register
@@ -195,7 +195,7 @@ const Navbar = () => {
                 <Link
                   key={to}
                   href={to}
-                  className="flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-all"
+                  className="flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-all duration-150 active:scale-95 active:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
                 >
                   <Icon
                     size={22}
@@ -218,7 +218,7 @@ const Navbar = () => {
               onClick={() => setMoreOpen(!moreOpen)}
               aria-label={moreOpen ? "Close menu" : "Open more options"}
               aria-expanded={moreOpen}
-              className="flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-all"
+              className="flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-all duration-150 active:scale-95 active:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
             >
               <MoreHorizontal
                 size={22}

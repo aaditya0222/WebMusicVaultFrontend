@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { Save, Music2, Mic2, Image, Trash2 } from "lucide-react";
+import { Save, Music2, Mic2, Image as ImageIcon, Trash2 } from "lucide-react";
 import SongCover from "../ui/SongCover";
 import NextImage from "next/image";
 import type { Song, SongChanges } from "@/services/song.services";
@@ -125,7 +125,7 @@ const SongEditForm = ({ song, onSave, onCancel }: SongEditFormProps) => {
 
                             {/* Always-visible edit badge */}
                             <div className="absolute bottom-0.5 right-0.5 w-5 h-5 rounded-full bg-purple-600 border border-white/30 flex items-center justify-center shadow-md">
-                                <Image size={11} className="text-white" aria-hidden="true" />
+                                <ImageIcon size={11} className="text-white" aria-hidden="true" />
                             </div>
                         </button>
 

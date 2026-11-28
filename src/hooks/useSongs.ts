@@ -72,9 +72,9 @@ export const useSongs = () => {
         setError(false);
         if (!nextCursorRef.current) {
           if (sortOrder === "asc") {
-            dispatch(setStatusText("Fetching songs... Newest to Oldest."));
-          } else {
             dispatch(setStatusText("Fetching songs... Oldest to Newest."));
+          } else {
+            dispatch(setStatusText("Fetching songs... Newest to Oldest."));
           }
         } else {
           dispatch(setStatusText("Loading more songs..."));

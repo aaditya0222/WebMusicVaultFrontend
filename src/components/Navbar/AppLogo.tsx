@@ -37,7 +37,7 @@ const AppLogo = () => {
       <Link
         href="/search"
         aria-label="Search"
-        className={`lg:hidden flex items-center justify-center p-1 rounded-lg transition-colors ${
+        className={`lg:hidden flex items-center justify-center p-1 rounded-lg transition-all duration-150 active:scale-90 active:bg-white/10 ${
           isSearchActive
             ? "text-white bg-purple-600/40 border border-purple-400/30"
             : "text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent"

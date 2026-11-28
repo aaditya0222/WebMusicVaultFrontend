@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { RotateCw, CircleCheck, CircleX, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { RegisterSchemaType } from "@/lib/schemas/auth.schema";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { useState } from "react";
 
 interface EmailSignupFormProps {
@@ -46,9 +47,10 @@ export function EmailSignupForm({
   return (
     <Card>
       <CardHeader>
-        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2">
+        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2 active:scale-95">
           <Link href="/signup">
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
+            <LinkPending label="Going back" />
           </Link>
         </Button>
         <CardTitle>Create an account</CardTitle>
@@ -198,7 +200,11 @@ export function EmailSignupForm({
               </Field>
               <Field>
                 <FieldDescription className="px-6 text-center">
-                  Already have an account? <Link href="/login">Login</Link>
+                  Already have an account?{" "}
+                  <Link href="/login">
+                    Login
+                    <LinkPending label="Opening login" />
+                  </Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

@@ -19,11 +19,10 @@ interface PlayerState {
   miniPanelOpen: boolean;
   repeat: repeatType;
   shuffle: boolean;
-  // "Play Next" queue. TODO: persists (in-memory) with the main page's
-  // playing song; resets when playback switches context (setPlayNextContext).
   upNextQueue: Song[];
-  // Which context's queue is currently active: "songs" (main page) or
-  // "tempSongs" (search/playlist/liked/shuffle). null = no queue yet.
+  upNextIds: string[];
+  shuffleOrderIds: string[];
+  shufflePlayedIds: string[];
   playNextContext: playNextContextType | null;
 }
 
@@ -38,6 +37,9 @@ const initialState: PlayerState = {
   repeat: "repeat",
   shuffle: false,
   upNextQueue: [],
+  upNextIds: [],
+  shuffleOrderIds: [],
+  shufflePlayedIds: [],
   playNextContext: null,
 };
 
@@ -72,26 +74,40 @@ const playerSlice = createSlice({
     setShuffle: (state) => {
       state.shuffle = !state.shuffle;
     },
-    // "Play Next": add a song to the END of the queue so it plays in FIFO
-    // order — the first song you queued is the first one that plays. No-op
-    // when the queue is full, when the song is already queued (no reordering),
-    // or when it's the currently playing song.
+
     addToPlayNext: (state, action: PayloadAction<Song>) => {
       if (state.upNextQueue.length >= MAX_UP_NEXT_QUEUE_SIZE) return;
       if (state.upNextQueue.some((s) => s._id === action.payload._id)) return;
       if (state.playingSong?._id === action.payload._id) return;
       state.upNextQueue.push(action.payload);
+      state.upNextIds.push(action.payload._id);
     },
     dequeueUpNext: (state) => {
       state.upNextQueue.shift();
+      state.upNextIds.shift();
     },
     removeFromUpNext: (state, action: PayloadAction<string>) => {
-      state.upNextQueue = state.upNextQueue.filter((s) => s._id !== action.payload);
+      state.upNextQueue = state.upNextQueue.filter(
+        (s) => s._id !== action.payload,
+      );
+      state.upNextIds = state.upNextIds.filter((id) => id !== action.payload);
     },
-    // Clear the Play Next queue. Keeps playNextContext unchanged so new
-    // adds after clearing still go to the same page's queue.
     clearPlayNext: (state) => {
       state.upNextQueue = [];
+      state.upNextIds = [];
+    },
+    // Rebuild the queue from freshly fetched songs after a reload, MERGING
+    // with anything the user queued meanwhile (their adds win, persisted
+    // entries that are still missing get prepended), capped at the limit.
+    mergeRestoredUpNext: (state, action: PayloadAction<Song[]>) => {
+      const existingIds = new Set(state.upNextQueue.map((s) => s._id));
+      const restored = action.payload.filter((s) => !existingIds.has(s._id));
+      const merged = [...restored, ...state.upNextQueue].slice(
+        0,
+        MAX_UP_NEXT_QUEUE_SIZE,
+      );
+      state.upNextQueue = merged;
+      state.upNextIds = merged.map((s) => s._id);
     },
     // Mark which context the queue belongs to. If the context changes
     // (i.e. a different page's song starts playing), the queue resets and
@@ -99,7 +115,30 @@ const playerSlice = createSlice({
     setPlayNextContext: (state, action: PayloadAction<playNextContextType>) => {
       if (state.playNextContext !== action.payload) {
         state.upNextQueue = [];
+        state.upNextIds = [];
         state.playNextContext = action.payload;
+      }
+    },
+    // Fresh shuffle pass: replace the order AND reset the played set.
+    setShuffleOrder: (state, action: PayloadAction<string[]>) => {
+      state.shuffleOrderIds = action.payload;
+      state.shufflePlayedIds = [];
+    },
+    // Keep the order in step with the live song list (prune vanished ids,
+    // effect has already woven new ones in). The played set is only pruned
+    // of vanished ids — played songs STAY played within this pass.
+    updateShuffleOrder: (state, action: PayloadAction<string[]>) => {
+      const valid = new Set(action.payload);
+      state.shuffleOrderIds = action.payload;
+      state.shufflePlayedIds = state.shufflePlayedIds.filter((id) =>
+        valid.has(id),
+      );
+    },
+    // Mark a pick as played. The order itself is untouched — eligibility is
+    // computed from this set.
+    markShufflePlayed: (state, action: PayloadAction<string>) => {
+      if (!state.shufflePlayedIds.includes(action.payload)) {
+        state.shufflePlayedIds.push(action.payload);
       }
     },
   },
@@ -112,6 +151,9 @@ const playerSlice = createSlice({
       state.expandedPanelOpen = false;
       state.miniPanelOpen = false;
       state.upNextQueue = [];
+      state.upNextIds = [];
+      state.shuffleOrderIds = [];
+      state.shufflePlayedIds = [];
       state.playNextContext = null;
     };
 
@@ -136,7 +178,11 @@ export const {
   dequeueUpNext,
   removeFromUpNext,
   clearPlayNext,
+  mergeRestoredUpNext,
   setPlayNextContext,
+  setShuffleOrder,
+  updateShuffleOrder,
+  markShufflePlayed,
 } = playerSlice.actions;
 
 export default playerSlice.reducer;

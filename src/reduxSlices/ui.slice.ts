@@ -21,6 +21,7 @@ interface UIState {
   actionSong: Song | null;
   actionPlaylist: Playlist | null;
   mountEditPlaylistModal: boolean;
+  mountDeletePlaylistModal: boolean;
   authPromptText: string;
 }
 
@@ -43,6 +44,7 @@ const initialState: UIState = {
   actionSong: null,
   actionPlaylist: null,
   mountEditPlaylistModal: false,
+  mountDeletePlaylistModal: false,
 };
 
 const uiSlice = createSlice({
@@ -103,6 +105,9 @@ const uiSlice = createSlice({
     setMountEditPlaylistModal: (state, action: PayloadAction<boolean>) => {
       state.mountEditPlaylistModal = action.payload;
     },
+    setMountDeletePlaylistModal: (state, action: PayloadAction<boolean>) => {
+      state.mountDeletePlaylistModal = action.payload;
+    },
     setActionSong: (state, action: PayloadAction<Song | null>) => {
       state.actionSong = action.payload;
     },
@@ -132,6 +137,7 @@ export const {
   setMountCreatePlaylistModal,
   setMountAddToPlaylistModal,
   setMountEditPlaylistModal,
+  setMountDeletePlaylistModal,
   setActionSong,
   setActionPlaylist,
   setAuthPromptString,

@@ -10,6 +10,7 @@ import {
 } from "@/services/playlist.services";
 import { updatePlaylist as syncPlaylistInStore } from "@/reduxSlices/song.slice";
 import { showToast } from "@/hooks/useToast";
+import getApiErrorMessage from "@/utils/getApiErrorMessage";
 
 const EditPlaylistModal = () => {
   const dispatch = useAppDispatch();
@@ -60,11 +61,10 @@ const EditPlaylistModal = () => {
       showToast({ message: "Playlist updated successfully", type: "success" });
       handleClose();
     } catch (err) {
-      const apiError = err as ApiError;
-      showToast({
-        message: apiError.response?.data?.message || "Something went wrong",
-        type: "error",
-      });
+      // One toast per failure: null means the axios interceptor already
+      // showed this status (403/404/429/500) with the backend's message.
+      const message = getApiErrorMessage(err, "Something went wrong");
+      if (message) showToast({ message, type: "error" });
     } finally {
       setSubmitting(false);
     }

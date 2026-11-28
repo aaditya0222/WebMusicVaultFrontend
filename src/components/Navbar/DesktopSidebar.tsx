@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hook";
+import { LinkPending } from "@/components/ui/link-pending";
 import { logout } from "@/services/auth.services";
 import { clearAuth } from "@/reduxSlices/auth.slice";
 import { useRouter } from "next/navigation";
@@ -98,7 +99,7 @@ export default function DesktopSidebar() {
         {user ? (
           <Link
             href="/me"
-            className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors group"
+            className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 active:scale-[0.98] active:bg-white/10 transition-all duration-150 group"
           >
             <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/10">
               {user.avatar ? (
@@ -142,10 +143,10 @@ export default function DesktopSidebar() {
             <Link
               key={to}
               href={to}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
                 isActive
-                  ? "text-white bg-purple-600/30 border border-purple-400/20"
-                  : "text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent"
+                  ? "text-white bg-purple-600/30 border border-purple-400/20 active:bg-purple-600/40"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent active:bg-white/10"
               }`}
             >
               <Icon
@@ -163,7 +164,7 @@ export default function DesktopSidebar() {
         {accessToken ? (
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-950/20 transition-colors group"
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-red-400 hover:bg-red-950/20 active:scale-[0.98] active:bg-red-950/40 transition-all duration-150 group"
           >
             <LogOut className="w-4 h-4 text-red-400/60 group-hover:text-red-400 transition-colors" />
             Logout
@@ -172,17 +173,19 @@ export default function DesktopSidebar() {
           <div className="space-y-1">
             <Link
               href="/login"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-purple-500/10 transition-colors group"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-purple-500/10 active:scale-[0.98] active:bg-purple-500/20 transition-all duration-150 group"
             >
               <LogIn className="w-4 h-4 text-purple-300/60 group-hover:text-purple-300 transition-colors" />
               Login
+              <LinkPending label="Opening login" />
             </Link>
             <Link
               href="/signup"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-purple-500/10 transition-colors group"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-300 hover:bg-purple-500/10 active:scale-[0.98] active:bg-purple-500/20 transition-all duration-150 group"
             >
               <UserPlus className="w-4 h-4 text-purple-300/60 group-hover:text-purple-300 transition-colors" />
               Register
+              <LinkPending label="Opening sign up" />
             </Link>
           </div>
         )}

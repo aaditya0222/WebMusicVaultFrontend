@@ -18,7 +18,6 @@ interface PanelBottomControlsProps {
   handlePlayPause: () => void;
 }
 const PanelBottomControls: React.FC<PanelBottomControlsProps> = ({
-  audioRef,
   currentTime,
   shuffle,
   moveToPreviousSong,

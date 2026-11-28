@@ -17,6 +17,7 @@ import {
 import { toastList } from "@/utils/toastList";
 
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { useRouter } from "next/navigation";
 
 export function AllSignupMethods() {
@@ -95,11 +96,18 @@ export function AllSignupMethods() {
 
               <FieldGroup>
                 <FieldSeparator>Or </FieldSeparator>
-                <Button asChild className="w-full">
-                  <Link href="/signup/email">Sign up with email</Link>
+                <Button asChild className="w-full gap-2">
+                  <Link href="/signup/email">
+                    Sign up with email
+                    <LinkPending label="Opening email sign up" />
+                  </Link>
                 </Button>
                 <FieldDescription className="px-6 text-center">
-                  Already have an account? <Link href="/login">Login</Link>
+                  Already have an account?{" "}
+                  <Link href="/login">
+                    Login
+                    <LinkPending label="Opening login" />
+                  </Link>
                 </FieldDescription>
               </FieldGroup>
             </FieldGroup>

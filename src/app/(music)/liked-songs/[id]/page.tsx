@@ -16,8 +16,9 @@ import SongList from "@/components/SongList/SongList";
 import SongListSkeleton from "@/components/SongList/SongListSkeleton";
 import { getLikedSongs, PlaylistWithSongs } from "@/services/playlist.services";
 import { Song } from "@/services/song.services";
-import { ArrowLeft, Heart, Home } from "lucide-react";
+import { ArrowLeft, Heart, Home, Shuffle } from "lucide-react";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { showToast } from "@/hooks/useToast";
 
 const LikedSongsPage = () => {
@@ -30,6 +31,11 @@ const LikedSongsPage = () => {
     useState<Partial<PlaylistWithSongs> | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
+  // First paint happens BEFORE the fetch effect runs: `ui.loading` is still
+  // false and tempSongs is empty, so the "No favourites yet" card (heart +
+  // text) used to flash for a frame. Gate the empty state on the initial
+  // fetch actually finishing.
+  const [initialFetchDone, setInitialFetchDone] = useState(false);
 
   const tempSongs = useAppSelector((state) => state.song.tempSongs);
   const loading = useAppSelector((state) => state.ui.loading);
@@ -51,6 +57,7 @@ const LikedSongsPage = () => {
   // Clear state on unmount or userId change
   useEffect(() => {
     dispatch(setSongsType("tempSongs"));
+    setInitialFetchDone(false);
     return () => {
       dispatch(replaceTempSongs([]));
       dispatch(setTempHasMoreSongs(true));
@@ -83,12 +90,15 @@ const LikedSongsPage = () => {
         });
         document.title = `${data.name} | WmV`;
       } catch (error) {
+        const status = (error as ApiError)?.response?.status;
+        if (status === 401) return;
         console.error("Error fetching liked songs:", error);
         setErrorMsg(
           "Couldn't load your liked songs. Please check your connection and try again.",
         );
       } finally {
         dispatch(setLoading(false));
+        setInitialFetchDone(true);
       }
     };
     fetchInitialSongs();
@@ -129,19 +139,36 @@ const LikedSongsPage = () => {
     <>
       {/* Header */}
       <div className="mb-3 sm:mb-6 bg-white/10 px-4 py-3 sm:p-6 rounded-xl sm:rounded-lg shadow-lg">
-        <button
-          onClick={() => router.push("/playlist")}
+        <Link
+          href="/playlist"
           aria-label="Back to Playlists"
-          className="flex items-center gap-2 text-purple-300 hover:text-white transition-colors mb-2 sm:mb-3"
+          className="inline-flex items-center gap-2 text-purple-300 hover:text-white active:scale-95 active:text-white transition-all duration-150 mb-2 sm:mb-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
         >
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           <span className="text-sm hidden sm:inline">Back to Playlists</span>
-        </button>
+          <LinkPending label="Going back" />
+        </Link>
         {playlistInfo ? (
           <>
-            <h1 className="text-xl sm:text-3xl font-bold break-words leading-tight">{playlistInfo.name}</h1>
+            <div className="flex items-start justify-between gap-2">
+              <h1 className="text-xl sm:text-3xl font-bold break-words leading-tight min-w-0">
+                {playlistInfo.name}
+              </h1>
+              {tempSongs.length > 0 && (
+                <button
+                  onClick={() => router.push(`/shuffle?src=liked:${userId}`)}
+                  aria-label="Shuffle favourites"
+                  className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 mt-1 sm:mt-2 text-xs font-bold bg-purple-600/70 hover:bg-purple-500 active:scale-95 active:bg-purple-600 rounded-lg transition-all duration-150 cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Shuffle</span>
+                </button>
+              )}
+            </div>
             {playlistInfo.description && (
-              <p className="text-gray-300 text-sm sm:text-base mt-1 sm:mt-2 line-clamp-1 sm:line-clamp-2">{playlistInfo.description}</p>
+              <p className="text-gray-300 text-sm sm:text-base mt-1 sm:mt-2 line-clamp-1 sm:line-clamp-2">
+                {playlistInfo.description}
+              </p>
             )}
           </>
         ) : errorMsg ? (
@@ -150,7 +177,7 @@ const LikedSongsPage = () => {
             <button
               type="button"
               onClick={() => setRetryTick((t) => t + 1)}
-              className="mt-3 px-4 py-2 text-xs font-bold bg-purple-600 hover:bg-purple-500 rounded-lg transition-colors"
+              className="mt-3 px-4 py-2 text-xs font-bold bg-purple-600 hover:bg-purple-500 active:scale-95 active:bg-purple-700 rounded-lg transition-all duration-150"
             >
               Retry
             </button>
@@ -162,7 +189,7 @@ const LikedSongsPage = () => {
 
       {/* Song List */}
       {!errorMsg &&
-        (loading && tempSongs.length < 10 ? (
+        (!initialFetchDone || (loading && tempSongs.length < 10) ? (
           <SongListSkeleton rows={10} />
         ) : tempSongs.length === 0 ? (
           /* ── Empty favourites state ── */

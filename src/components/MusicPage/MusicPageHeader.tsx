@@ -43,7 +43,7 @@ const MusicHeader: React.FC<MusicPageHeaderProps> = ({
               {isTemp && (
                 <SelectItem value="relevance">Relevance</SelectItem>
               )}
-              <SelectItem value="createdAt">Created At</SelectItem>
+              <SelectItem value="createdAt">Date Created</SelectItem>
               <SelectItem value="duration">Duration</SelectItem>
               <SelectItem value="title">Title</SelectItem>
               <SelectItem value="playCount">Play Count</SelectItem>

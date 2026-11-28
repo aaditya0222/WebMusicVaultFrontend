@@ -13,6 +13,7 @@ import { setMountAuthPromptModal } from "@/reduxSlices/ui.slice";
 import { setPlayingSong } from "@/reduxSlices/player.slice";
 import { usePathname } from "next/navigation";
 import { showToast } from "@/hooks/useToast";
+import { ErrorCode } from "@/constants/ErrorCode";
 
 interface AddToFavProps {
   songId: string;
@@ -75,6 +76,16 @@ const AddToFav: React.FC<AddToFavProps> = ({ songId, isLiked, audioRef }) => {
       }
     } catch (err) {
       console.error("Failed to toggle favorite:", err);
+      // Duplicate like (double-tap race): backend 409 DUPLICATE_REQUEST means
+      // the desired end-state already holds server-side. Silently accept —
+      // keep the optimistic state, no toast, no revert. (finally below still
+      // clears `loading`.)
+      if (
+        (err as { response?: { data?: { code?: string } } }).response?.data
+          ?.code === ErrorCode.DUPLICATE_REQUEST
+      ) {
+        return;
+      }
       showToast({
         message: "Couldn't update favourite. Please try again.",
         type: "error",
@@ -102,7 +113,7 @@ const AddToFav: React.FC<AddToFavProps> = ({ songId, isLiked, audioRef }) => {
       disabled={loading}
       aria-label={isLiked ? "Remove from favorites" : "Add to favorites"}
       title={isLiked ? "Remove from favorites" : "Add to favorites"}
-      className="focus:outline-none disabled:opacity-100 disabled:cursor-auto"
+      className="focus:outline-none active:scale-90 transition-transform duration-150 disabled:opacity-100 disabled:cursor-auto disabled:active:scale-100"
     >
       <Heart
         size={30}

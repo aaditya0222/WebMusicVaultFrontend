@@ -2,10 +2,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { Song } from "../services/song.services";
 import { login, signup, clearAuth } from "./auth.slice";
-import {
-  PlaylistsResponse,
-  Playlist,
-} from "@/services/playlist.services";
+import { PlaylistsResponse, Playlist } from "@/services/playlist.services";
 
 interface SongState {
   songs: Song[];
@@ -24,6 +21,7 @@ interface SongState {
   tempSortOrder: sortOrderT;
   tempSortChanged: boolean;
   playlists: PlaylistsResponse;
+  morePlaylists: Playlist[];
   songsType: "songs" | "tempSongs";
   editableSong: editableSongT | null;
 }
@@ -48,6 +46,7 @@ const initialState: SongState = {
     defaultPlaylists: [],
     personalPlaylists: [],
   },
+  morePlaylists: [],
   songsType: "songs",
   editableSong: null,
 };
@@ -70,25 +69,24 @@ type editableSongT = Song & { isTemp?: boolean };
 type songTypes = "songs" | "tempSongs";
 const setSongsFn =
   (key: "songs" | "tempSongs") =>
-    (state: SongState, action: PayloadAction<Song[]>) => {
-      if (state[key].length === 0) {
-        state[key] = action.payload;
-      } else {
-        const allSongs = [...state[key], ...action.payload];
-        const uniqueSongMap = new Map<string, Song>();
-        allSongs.forEach((song: Song) => uniqueSongMap.set(song._id, song));
-        state[key] = Array.from(uniqueSongMap.values());
-      }
-    };
-
+  (state: SongState, action: PayloadAction<Song[]>) => {
+    if (state[key].length === 0) {
+      state[key] = action.payload;
+    } else {
+      const allSongs = [...state[key], ...action.payload];
+      const uniqueSongMap = new Map<string, Song>();
+      allSongs.forEach((song: Song) => uniqueSongMap.set(song._id, song));
+      state[key] = Array.from(uniqueSongMap.values());
+    }
+  };
 
 const likeSongFn =
   (key: "songs" | "tempSongs") =>
-    (state: SongState, action: PayloadAction<setSongLikedByT>) => {
-      const { songId, isLiked } = action.payload;
-      const songIndex = state[key].findIndex((song) => song._id === songId);
-      if (songIndex !== -1) state[key][songIndex].isLiked = isLiked;
-    };
+  (state: SongState, action: PayloadAction<setSongLikedByT>) => {
+    const { songId, isLiked } = action.payload;
+    const songIndex = state[key].findIndex((song) => song._id === songId);
+    if (songIndex !== -1) state[key][songIndex].isLiked = isLiked;
+  };
 
 const songSlice = createSlice({
   name: "song",
@@ -157,6 +155,9 @@ const songSlice = createSlice({
     setPlaylists: (state, action: PayloadAction<PlaylistsResponse>) => {
       state.playlists = action.payload;
     },
+    setMorePlaylists: (state, action: PayloadAction<Playlist[]>) => {
+      state.morePlaylists = action.payload;
+    },
     updatePlaylist: (state, action: PayloadAction<Playlist>) => {
       const updated = action.payload;
       const index = state.playlists.personalPlaylists.findIndex(
@@ -182,6 +183,14 @@ const songSlice = createSlice({
     },
     setSongsType: (state, action: PayloadAction<songTypes>) => {
       state.songsType = action.payload;
+    },
+
+    removePlaylist: (state, action: PayloadAction<string>) => {
+      const deletedId = action.payload;
+      state.playlists.defaultPlaylists =
+        state.playlists.defaultPlaylists.filter((p) => p._id !== deletedId);
+      state.playlists.personalPlaylists =
+        state.playlists.personalPlaylists.filter((p) => p._id !== deletedId);
     },
     updatePlaylistSongCount: (
       state,
@@ -223,7 +232,11 @@ const songSlice = createSlice({
       const updateItem = (song: Song) => {
         if (title) song.title = title;
         if (artist) song.artist = artist;
-        if (removeCoverImage || coverImageUrl === null || coverImageUrl === "") {
+        if (
+          removeCoverImage ||
+          coverImageUrl === null ||
+          coverImageUrl === ""
+        ) {
           song.coverImageUrl = undefined;
         } else if (coverImageUrl) {
           song.coverImageUrl = coverImageUrl;
@@ -239,6 +252,9 @@ const songSlice = createSlice({
       state.pinnedSongs = action.payload;
     },
     pinSong: (state, action: PayloadAction<Song>) => {
+      // Double-fire guard: clicking Pin twice before the server answers
+      // would otherwise add the same song twice until the next refetch.
+      if (state.pinnedSongs.some((s) => s._id === action.payload._id)) return;
       state.pinnedSongs.push(action.payload);
     },
     unpinSong: (state, action: PayloadAction<string>) => {
@@ -262,6 +278,7 @@ const songSlice = createSlice({
       // login/logout, or the playlist page would keep showing them and never
       // refetch the authenticated list.
       state.playlists = { defaultPlaylists: [], personalPlaylists: [] };
+      state.morePlaylists = [];
     };
 
     builder
@@ -293,7 +310,9 @@ export const {
   setTempSortChanged,
   setTempSortOrder,
   setPlaylists,
+  setMorePlaylists,
   updatePlaylist,
+  removePlaylist,
   setSongsType,
   updatePlaylistSongCount,
   incrementPlaylistSongCount,

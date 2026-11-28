@@ -13,6 +13,9 @@ import {
   Camera,
   Lock,
   BarChart3,
+  KeyRound,
+  AtSign,
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -30,6 +33,8 @@ import { useAppDispatch } from "@/store/hook";
 import { setUserData } from "@/reduxSlices/auth.slice";
 import { updateUser, UpdateUserPayload } from "@/services/user.services";
 import { showToast } from "@/hooks/useToast";
+import getApiErrorMessage from "@/utils/getApiErrorMessage";
+import SecurityModal from "./SecurityModal";
 
 interface AccountPageProps {
   data: UserProfileI;
@@ -39,6 +44,11 @@ export default function AccountCard({ data }: AccountPageProps) {
   const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Which security flow the modal is running: password change, email change
+  // or none (null -> nothing mounted).
+  const [securityModal, setSecurityModal] = useState<
+    "password" | "email" | null
+  >(null);
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -165,11 +175,10 @@ export default function AccountCard({ data }: AccountPageProps) {
       setIsEditing(false);
       showToast({ message: "Profile updated successfully", type: "success" });
     } catch (err) {
-      const apiError = err as ApiError;
-      showToast({
-        message: apiError.response?.data.message || "Failed to update profile",
-        type: "error",
-      });
+      // One toast per failure: null means the axios interceptor already
+      // showed this status (403/404/429/500) with the backend's message.
+      const message = getApiErrorMessage(err, "Failed to update profile");
+      if (message) showToast({ message, type: "error" });
     } finally {
       setSaving(false);
     }
@@ -334,7 +343,11 @@ export default function AccountCard({ data }: AccountPageProps) {
                       />
                     </div>
                     <FieldDescription>
-                      Email can&apos;t be changed.
+                      Changes made from{" "}
+                      <span className="font-medium">
+                        Account Security
+                      </span>{" "}
+                      block (with password + OTP).
                     </FieldDescription>
                   </Field>
                   <Field>
@@ -431,6 +444,61 @@ export default function AccountCard({ data }: AccountPageProps) {
             </Card>
           )}
 
+          {/* Security — change password / change email entry points */}
+          {!isEditing && (
+            <Card className="rounded-xl border-white/10 bg-[#6b30c2]/40">
+              <CardContent className="pt-6 flex flex-col gap-4">
+                <div className="flex items-center gap-3">
+                  <Shield className="w-4 h-4 text-purple-300 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-purple-200/70">Account</p>
+                    <p className="text-sm font-medium text-white">Security</p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <button
+                  type="button"
+                  onClick={() => setSecurityModal("password")}
+                  className="flex items-center gap-3 rounded-xl p-3 -m-1 bg-white/5 border border-white/10 hover:bg-purple-600/30 active:scale-[0.98] transition-all cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/50"
+                >
+                  <div className="w-9 h-9 rounded-full bg-purple-600/40 border border-purple-400/40 flex items-center justify-center shrink-0">
+                    <KeyRound className="w-4 h-4 text-purple-200" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-white">
+                      Change Password
+                    </p>
+                    <p className="text-xs text-purple-200/70">
+                      Verify your password, then confirm via email OTP
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-purple-300/70 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSecurityModal("email")}
+                  className="flex items-center gap-3 rounded-xl p-3 -m-1 bg-white/5 border border-white/10 hover:bg-purple-600/30 active:scale-[0.98] transition-all cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/50"
+                >
+                  <div className="w-9 h-9 rounded-full bg-purple-600/40 border border-purple-400/40 flex items-center justify-center shrink-0">
+                    <AtSign className="w-4 h-4 text-purple-200" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-white">
+                      Change Email
+                    </p>
+                    <p className="text-xs text-purple-200/70">
+                      Verify your password, then confirm via the new email
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-purple-300/70 shrink-0" />
+                </button>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Stats card */}
           {!isEditing && (
             <Card className="rounded-xl border-white/10 bg-[#6b30c2]/40">
@@ -475,6 +543,15 @@ export default function AccountCard({ data }: AccountPageProps) {
           )}
         </div>
       </div>
+
+      {/* Security modals (change password / change email) */}
+      {securityModal && (
+        <SecurityModal
+          type={securityModal}
+          account={data}
+          onClose={() => setSecurityModal(null)}
+        />
+      )}
     </>
   );
 }

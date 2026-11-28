@@ -8,6 +8,7 @@ import EditSongModal from "@/components/Modal/EditSongModal";
 import CreatePlaylistModal from "@/components/Modal/CreatePlaylistModal";
 import AddToPlaylistModal from "@/components/Modal/AddToPlaylistModal";
 import EditPlaylistModal from "@/components/Modal/EditPlaylistModal";
+import DeletePlaylistModal from "@/components/Modal/DeletePlaylistModal";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isAdmin = useAppSelector((state) => state.auth.user?.role) === "admin";
   return (
@@ -26,6 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {isAdmin && <EditSongModal />}
       <CreatePlaylistModal />
       <EditPlaylistModal />
+      <DeletePlaylistModal />
       <AddToPlaylistModal />
       <SongPlayerCombined />
       <DownloadProgress />

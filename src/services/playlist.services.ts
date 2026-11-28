@@ -174,10 +174,60 @@ const updatePlaylist = async (
   const response = await api.put(`/playlist/${playlistId}`, input);
   if (response.data.status !== 200) {
     throw new Error(
-      response.data.message ?? "There was a problem while updating the playlist",
+      response.data.message ??
+        "There was a problem while updating the playlist",
     );
   }
   return response.data.data;
+};
+
+// Delete a playlist. Owner-only on the backend (strict auth); default
+// playlists are undeletable (backend 400s on them).
+const deletePlaylist = async (playlistId: string): Promise<string> => {
+  const response = await api.delete(`/playlist/${playlistId}`);
+  if (response.data.status !== 200) {
+    throw new Error(
+      response.data.message ?? "There was a problem while deleting the playlist",
+    );
+  }
+  return response.data.message || "Playlist deleted successfully";
+};
+
+const getMoreDefaultPlaylists = async (): Promise<Playlist[]> => {
+  const response = await api.get(`/playlist/more`);
+  if (response.data.status !== 200) {
+    throw new Error(
+      response.data.message ?? "Failed to get owner public playlists",
+    );
+  }
+  return response.data.data;
+};
+
+// ── Shuffle ids sources (same contract as /song/ids) ────────────────────────
+// Playlist shuffle: all song ids of one playlist. Backend guard = owner-or-
+// public, so a private playlist's ids can't be enumerated by strangers.
+const getPlaylistSongIds = async (playlistId: string): Promise<string[]> => {
+  const response = await api.get(`/playlist/${playlistId}/ids`);
+  if (response.data.status !== 200) {
+    throw new Error(
+      response.data.message ??
+        "There was a problem while getting playlist song ids",
+    );
+  }
+  return response.data.data.songIds;
+};
+
+// Liked-songs shuffle: all liked song ids of a user. Guests may fetch the
+// OWNER's list (owner-or-own guard); strangers get 401/403.
+const getLikedSongIds = async (userId: string): Promise<string[]> => {
+  const response = await api.get(`/like/${userId}/ids`);
+  if (response.data.status !== 200) {
+    throw new Error(
+      response.data.message ??
+        "There was a problem while getting liked song ids",
+    );
+  }
+  return response.data.data.songIds;
 };
 
 export {
@@ -188,4 +238,8 @@ export {
   addSongs,
   removeSongs,
   updatePlaylist,
+  deletePlaylist,
+  getMoreDefaultPlaylists,
+  getPlaylistSongIds,
+  getLikedSongIds,
 };

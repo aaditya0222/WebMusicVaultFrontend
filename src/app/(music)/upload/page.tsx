@@ -83,7 +83,7 @@ export default function UploadPage() {
                 <button
                   onClick={cancelUpload}
                   aria-label="Cancel current upload"
-                  className="flex-1 flex items-center justify-center gap-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-400 font-semibold py-3 rounded-2xl transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 bg-red-500/20 hover:bg-red-500/30 active:scale-[0.98] active:bg-red-500/40 border border-red-500/30 text-red-400 font-semibold py-3 rounded-2xl transition-all duration-150"
                 >
                   <XCircle size={16} aria-hidden="true" /> Cancel Upload
                 </button>
@@ -103,7 +103,7 @@ export default function UploadPage() {
                 <button
                   onClick={clearCompleted}
                   aria-label="Clear completed uploads"
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-white/10 text-white/50 hover:text-white hover:border-white/20 transition-all text-sm"
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-white/10 text-white/50 hover:text-white hover:border-white/20 active:scale-[0.98] active:bg-white/5 transition-all duration-150 text-sm"
                 >
                   <Trash2 size={14} aria-hidden="true" /> Clear done
                 </button>
@@ -113,7 +113,7 @@ export default function UploadPage() {
                 <button
                   onClick={reset}
                   aria-label="Reset and start a new upload"
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-purple-500/30 text-purple-300 hover:bg-purple-500/10 transition-all text-sm"
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-purple-500/30 text-purple-300 hover:bg-purple-500/10 active:scale-[0.98] active:bg-purple-500/20 transition-all duration-150 text-sm"
                 >
                   Start over
                 </button>

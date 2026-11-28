@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { LinkPending } from "@/components/ui/link-pending";
 import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import AuthNavbar from "../Navbar/AuthNavbar";
@@ -49,11 +50,17 @@ const AuthPromptPage = ({
           </div>
 
           <div className="flex flex-col gap-3 w-full">
-            <Button asChild className="w-full">
-              <Link href="/signup">I&apos;m new — let&apos;s go</Link>
+            <Button asChild className="w-full gap-2">
+              <Link href="/signup">
+                I&apos;m new — let&apos;s go
+                <LinkPending label="Opening sign up" />
+              </Link>
             </Button>
-            <Button asChild variant="secondary" className="w-full">
-              <Link href="/login">I have an account</Link>
+            <Button asChild variant="secondary" className="w-full gap-2">
+              <Link href="/login">
+                I have an account
+                <LinkPending label="Opening sign in" />
+              </Link>
             </Button>
             <Button
               variant="outline"

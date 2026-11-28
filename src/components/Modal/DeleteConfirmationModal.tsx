@@ -10,6 +10,7 @@ import {
   setMountDeleteConfirmation,
 } from "@/reduxSlices/ui.slice";
 import { Button } from "@/components/ui/button";
+import getApiErrorMessage from "@/utils/getApiErrorMessage";
 
 interface DeleteConfirmationProps {
   title: string;
@@ -22,7 +23,6 @@ const DeleteConfirmation: React.FC<DeleteConfirmationProps> = ({
   title,
   songId,
   moveToNextSong,
-  temp = false,
 }) => {
   const dispatch = useAppDispatch();
   const deleting = useAppSelector((state) => state.ui.deleting);
@@ -81,7 +81,12 @@ const DeleteConfirmation: React.FC<DeleteConfirmationProps> = ({
         moveToNextSong();
       }, 1200);
         } catch (err) {
-            const msg = err instanceof Error ? err.message : "Failed to delete the song";
+            // Backend's message when available — never the raw axios text
+            // ("Request failed with status code 500"). The helper returns
+            // null when the interceptor already toasted (403/404/429/500),
+            // so the sheet still shows a human fallback instead of silence.
+            const msg =
+              getApiErrorMessage(err) ?? "Failed to delete the song";
       setMessage(msg);
     } finally {
       setClose(true);

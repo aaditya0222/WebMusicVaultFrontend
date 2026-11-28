@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/field";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn, SubmitHandler, useFormState } from "react-hook-form";
 import { LoginSchemaType } from "@/lib/schemas/auth.schema";
@@ -32,9 +33,10 @@ export function EmailLoginForm({ form, onSubmit }: EmailLoginFormProps) {
   return (
     <Card>
       <CardHeader>
-        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2">
+        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2 active:scale-95">
           <Link href="/login">
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
+            <LinkPending label="Going back" />
           </Link>
         </Button>
         <CardTitle>Login to your account</CardTitle>
@@ -104,7 +106,11 @@ export function EmailLoginForm({ form, onSubmit }: EmailLoginFormProps) {
               </Field>
             </FieldGroup>
             <FieldDescription className="px-6 text-center">
-              Don&apos;t have an account? <a href="/signup">Register</a>
+              Don&apos;t have an account?{" "}
+              <Link href="/signup">
+                Register
+                <LinkPending label="Opening sign up" />
+              </Link>
             </FieldDescription>
           </FieldGroup>
         </form>

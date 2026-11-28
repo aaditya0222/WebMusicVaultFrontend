@@ -1,6 +1,8 @@
 "use client";
 import { SubmitHandler, UseFormReturn, useFormState } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import {
   Card,
   CardContent,
@@ -72,12 +74,13 @@ export function EnterEmailForm({ form, onSubmit }: EnterEmailFormProps) {
 
             <p className="text-sm text-muted-foreground text-center mt-6">
               Remembered it?{" "}
-              <a
+              <Link
                 href="/login/email"
-                className="underline underline-offset-4 hover:text-primary"
+                className="underline underline-offset-4 hover:text-primary active:opacity-60 transition-opacity"
               >
                 Back to login
-              </a>
+                <LinkPending label="Opening login" />
+              </Link>
             </p>
           </CardContent>
         </Card>

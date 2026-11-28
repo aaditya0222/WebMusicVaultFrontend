@@ -136,11 +136,21 @@ api.interceptors.response.use(
     } else if (!error.response) {
       toastList.networkError();
     } else if (error.response.status === StatusCode.Unauthorized) {
-      // 401 that wasn't TOKEN_EXPIRED/TOKEN_REVOKED (e.g. "Access token is required",
-      // "Invalid token" when a token was sent but rejected).
-      toastList.sessionExpired();
-      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-        window.location.href = "/login";
+      // 401 that wasn't TOKEN_EXPIRED/TOKEN_REVOKED. Only a request that
+      // actually carried an access token can mean "your session died". A
+      // 401 on a token-less request is a credential failure (wrong password
+      // on login, unknown email on verify, ...) that the calling page
+      // handles with its own message — logging the visitor out and
+      // hard-redirecting there would be wrong (it used to double-toast and
+      // bounce /login/email → /login on every mistyped password).
+      if (error.config?.headers?.Authorization) {
+        toastList.sessionExpired();
+        if (
+          typeof window !== "undefined" &&
+          window.location.pathname !== "/login"
+        ) {
+          window.location.href = "/login";
+        }
       }
     } else if (error.response.status === StatusCode.Forbidden) {
       toastList.genericError(

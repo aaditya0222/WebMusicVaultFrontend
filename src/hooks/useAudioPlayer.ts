@@ -17,7 +17,23 @@ import {
   setCurrentTime,
   setExpandedPanelOpen,
   dequeueUpNext,
+  mergeRestoredUpNext,
+  setShuffleOrder,
+  updateShuffleOrder,
+  markShufflePlayed,
 } from "../reduxSlices//player.slice";
+import { getSongsByIds } from "../services/song.services";
+
+// Fisher–Yates: unbiased shuffle of an id list (used for the pre-generated
+// shuffle order and its refills).
+const shuffleIds = (ids: string[]): string[] => {
+  const order = [...ids];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+};
 
 type customFnType = {
   next: () => void;
@@ -38,7 +54,74 @@ export const useAudioPlayer = ({
   const shuffle = useAppSelector((state) => state.player.shuffle);
   const playingSong = useAppSelector((state) => state.player.playingSong);
   const currentTime = useAppSelector((state) => state.player.currentTime);
+  const shuffleOrderIds = useAppSelector(
+    (state) => state.player.shuffleOrderIds,
+  );
+  const shufflePlayedIds = useAppSelector(
+    (state) => state.player.shufflePlayedIds,
+  );
+  const upNextIds = useAppSelector((state) => state.player.upNextIds);
   const pathname = usePathname();
+
+  const rehydratingQueueRef = React.useRef(false);
+  const rehydratedRef = React.useRef(false);
+  useEffect(() => {
+    if (upNextIds.length === 0 || rehydratedRef.current) return;
+    if (rehydratingQueueRef.current) return;
+    rehydratingQueueRef.current = true;
+    getSongsByIds(upNextIds)
+      .then((restored) => {
+        rehydratedRef.current = true;
+        dispatch(mergeRestoredUpNext(restored));
+      })
+      .catch((err) => {
+        console.error("Failed to restore Play Next queue after reload", err);
+      })
+      .finally(() => {
+        rehydratingQueueRef.current = false;
+      });
+  }, [upNextIds, dispatch]);
+
+  useEffect(() => {
+    // The /shuffle page manages its own shuffled order — don't fight it.
+    if (pathname === "/shuffle") return;
+    if (!shuffle) {
+      if (shuffleOrderIds.length > 0 || shufflePlayedIds.length > 0) {
+        dispatch(setShuffleOrder([])); // clears order + played
+      }
+      return;
+    }
+    const songIds = songs.map((s) => s._id);
+    if (songIds.length === 0) return;
+    const valid = new Set(songIds);
+    const currentId = playingSong?._id;
+    const upcoming = songIds.filter((id) => id !== currentId);
+    if (shuffleOrderIds.length === 0) {
+      // Shuffle just turned on: fresh pass.
+      if (upcoming.length > 0) dispatch(setShuffleOrder(shuffleIds(upcoming)));
+      return;
+    }
+    // Order exists: prune vanished ids, weave in never-seen ids randomly.
+    const inOrder = new Set(shuffleOrderIds);
+    const fresh = upcoming.filter((id) => !inOrder.has(id));
+    const prunedOrder = shuffleOrderIds.filter((id) => valid.has(id));
+    if (fresh.length === 0 && prunedOrder.length === shuffleOrderIds.length) {
+      return;
+    }
+    const merged = [...prunedOrder];
+    for (const id of fresh) {
+      merged.splice(Math.floor(Math.random() * (merged.length + 1)), 0, id);
+    }
+    dispatch(updateShuffleOrder(merged));
+  }, [
+    shuffle,
+    pathname,
+    songs,
+    playingSong?._id,
+    shuffleOrderIds,
+    shufflePlayedIds,
+    dispatch,
+  ]);
 
   //    Play or pause audio based on playingSong and playing state
   const isInitialMount = React.useRef(true);
@@ -205,7 +288,39 @@ export const useAudioPlayer = ({
   }, [dispatch, audioRef]);
 
   function getNextShuffleSongIndex(): number {
-    return Math.floor(Math.random() * songs.length);
+    if (songs.length === 0) return 0;
+    // Fresh reads from the store — a rapid second next/ended must not
+    // double-pick a stale render snapshot (same pattern as the queue).
+    const playerState = store.getState().player;
+    const currentId = playingSongRef.current?._id;
+    const played = new Set(playerState.shufflePlayedIds);
+    let order = playerState.shuffleOrderIds;
+
+    // Eligible = in the order, not yet played this pass, not the current
+    // song. The FIRST eligible id is exactly what Up Next displays as #1.
+    let eligible = order.filter((id) => id !== currentId && !played.has(id));
+
+    if (eligible.length === 0) {
+      // Pass exhausted: regenerate — every song (except current) is
+      // legitimately eligible again.
+      const all = songs.map((s) => s._id).filter((id) => id !== currentId);
+      if (all.length === 0) return 0; // single-song list
+      order = shuffleIds(all);
+      dispatch(setShuffleOrder(order)); // resets played
+      eligible = order;
+    }
+
+    const nextId = eligible[0];
+    const nextIndex = songs.findIndex((s) => s._id === nextId);
+    // The id may have vanished from the live list (deleted/removed) —
+    // don't mark it played (the order effect prunes it from the order)
+    // and fall back to random so playback never stalls.
+    if (nextIndex === -1) {
+      return Math.floor(Math.random() * songs.length);
+    }
+    // Mark played WITHOUT touching the order (append-only played set).
+    dispatch(markShufflePlayed(nextId));
+    return nextIndex;
   }
   // "Play Next" queue takes priority over all shuffle/repeat/songs-array
   // logic: if a queued song exists, shift it off, play it, and skip the
@@ -250,12 +365,12 @@ export const useAudioPlayer = ({
       }
       if (repeat === "repeat") {
         const nextIndex = currentIndex + 1;
-        const isShufflePage = pathname === "/shuffle";
-
+        // Queues are finite now (the shuffle page hydrates a shuffled order;
+        // every other page is a plain list) — reaching the end loops back to
+        // the start instead of stalling on the last song.
         if (nextIndex < songs.length) {
           dispatch(setPlayingSong(songs[nextIndex]));
-        } else if (!isShufflePage) {
-          // Only loop back to the start if we are NOT on the mystery shuffle discovery page
+        } else {
           dispatch(setPlayingSong(songs[0]));
         }
         dispatch(setPlaying(true));
@@ -321,9 +436,11 @@ export const useAudioPlayer = ({
       }
       if (repeat === "repeat") {
         const nextIndex = currentIndex + 1;
+        // Same finite-queue rule as handleAudioEnded: end of the list loops
+        // back to the start.
         if (nextIndex < songs.length) {
           dispatch(setPlayingSong(songs[nextIndex]));
-        } else if (!isShufflePage) {
+        } else {
           dispatch(setPlayingSong(songs[0]));
         }
         dispatch(setPlaying(true));

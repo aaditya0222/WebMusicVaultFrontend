@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { KeyRound, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { SetPasswordSchemaType } from "@/lib/schemas/auth.schema";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { useState } from "react";
 interface SetPasswordFormProps {
   form: UseFormReturn<SetPasswordSchemaType>;
@@ -41,9 +42,10 @@ export function SetPasswordForm({
   return (
     <Card>
       <CardHeader>
-        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2">
+        <Button variant="ghost" asChild className="w-fit -ml-2 mb-2 active:scale-95">
           <Link href={backHref}>
             <ArrowLeft className="w-4 h-4 mr-1" /> Back
+            <LinkPending label="Going back" />
           </Link>
         </Button>
         <div className="flex items-center gap-2 mb-1">

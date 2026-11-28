@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hook";
-import { removeFromUpNext } from "@/reduxSlices/player.slice";
+import {
+  removeFromUpNext,
+  markShufflePlayed,
+} from "@/reduxSlices/player.slice";
 import { showToast } from "@/hooks/useToast";
-import { ChevronDown, ChevronUp, ListStart, X } from "lucide-react";
+import { usePlaySong } from "@/hooks/usePlaySong";
+import { ChevronDown, ChevronUp, ListStart, Shuffle, X } from "lucide-react";
 import type { Song } from "@/services/song.services";
 import SongCover from "@/components/ui/SongCover";
 import { MAX_UP_NEXT_QUEUE_SIZE } from "@/reduxSlices/player.slice";
@@ -21,7 +25,23 @@ const UpNextSection = ({ bgColor = "#1a0635" }: { bgColor?: string }) => {
   const songsType = useAppSelector((state) => state.song.songsType);
   const songs = useAppSelector((state) => state.song[songsType]);
   const repeat = useAppSelector((state) => state.player.repeat);
+  const shuffle = useAppSelector((state) => state.player.shuffle);
+  const shuffleOrderIds = useAppSelector(
+    (state) => state.player.shuffleOrderIds,
+  );
+  const shufflePlayedIds = useAppSelector(
+    (state) => state.player.shufflePlayedIds,
+  );
   const pathname = usePathname();
+  const { handlePlayClick } = usePlaySong();
+
+  const playFromList = (song: Song, fromQueue: boolean) => {
+    if (fromQueue) dispatch(removeFromUpNext(song._id));
+    if (shuffle && pathname !== "/shuffle") {
+      dispatch(markShufflePlayed(song._id));
+    }
+    handlePlayClick(song);
+  };
 
   if (!playingSong) return null;
 
@@ -50,19 +70,43 @@ const UpNextSection = ({ bgColor = "#1a0635" }: { bgColor?: string }) => {
   }
 
   const isQueueActive = upNextQueue.length > 0;
+
+  const playedIds = new Set(shufflePlayedIds);
+  const shuffledUpcoming: Song[] =
+    shuffle && pathname !== "/shuffle"
+      ? shuffleOrderIds
+          .filter(
+            (id) =>
+              id !== playingSong._id &&
+              !queuedIds.has(id) &&
+              !playedIds.has(id),
+          )
+          .map((id) => songs.find((s) => s._id === id))
+          .filter((s): s is Song => Boolean(s))
+      : [];
+
+  const upcoming =
+    !isQueueActive && shuffledUpcoming.length > 0
+      ? shuffledUpcoming
+      : contextUpcoming;
+
   // The very next song: a Play Next pick always wins over the context order.
-  const nextSong = upNextQueue[0] ?? contextUpcoming[0] ?? null;
+  const nextSong = upNextQueue[0] ?? upcoming[0] ?? null;
   // Collapsed shows only nextSong; expanded shows the full upcoming list —
   // the Play Next queue when active (capped at MAX_UP_NEXT_QUEUE_SIZE),
-  // otherwise the next songs from the current context.
+  // otherwise the next songs from the current context (shuffled order when
+  // shuffle is on).
   const expandedList = isQueueActive
     ? upNextQueue.slice(0, MAX_UP_NEXT_QUEUE_SIZE)
-    : contextUpcoming;
+    : upcoming;
 
   if (!nextSong) return null;
 
   return (
-    <div className="mx-4 mb-1 rounded-2xl border border-white/10 overflow-hidden" style={{ backgroundColor: bgColor + "dd" }}>
+    <div
+      className="mx-4 mb-1 rounded-2xl border border-white/10 overflow-hidden"
+      style={{ backgroundColor: bgColor + "dd" }}
+    >
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
@@ -84,7 +128,14 @@ const UpNextSection = ({ bgColor = "#1a0635" }: { bgColor?: string }) => {
           <p className="text-[10px] uppercase tracking-widest text-purple-300/60 font-semibold flex items-center gap-1">
             <ListStart className="w-3 h-3" aria-hidden="true" />
             Up next
-            {isQueueActive && ` · ${upNextQueue.length}/${MAX_UP_NEXT_QUEUE_SIZE}`}
+            {isQueueActive &&
+              ` · ${upNextQueue.length}/${MAX_UP_NEXT_QUEUE_SIZE}`}
+            {!isQueueActive && shuffledUpcoming.length > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-purple-300/80">
+                <Shuffle className="w-3 h-3" aria-hidden="true" />
+                shuffled
+              </span>
+            )}
           </p>
           <p className="text-white text-sm font-semibold truncate leading-tight">
             {nextSong.title.replace(/\.mp3$/i, "")}
@@ -103,35 +154,48 @@ const UpNextSection = ({ bgColor = "#1a0635" }: { bgColor?: string }) => {
           {expandedList.map((song, i) => {
             const fromQueue = isQueueActive && i < upNextQueue.length;
             return (
-              <li key={song._id} className="flex items-center gap-3 px-3 py-2">
-                <span className="text-xs text-purple-300/60 w-4 text-right font-mono shrink-0">
-                  {i + 1}
-                </span>
-                <div className="w-8 h-8 rounded-md shrink-0 overflow-hidden">
-                  <SongCover
-                    id={song._id}
-                    title={song.title}
-                    artist={song.artist}
-                    src={song.coverImageUrl}
-                    size="sm"
-                    className="w-full h-full"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-white/90 text-xs font-medium truncate">
-                    {song.title.replace(/\.mp3$/i, "")}
-                  </p>
-                  <p className="text-white/40 text-[10px] truncate">
-                    {song.artist}
-                  </p>
-                </div>
+              <li
+                key={song._id}
+                className="flex items-center gap-3 px-3 py-2 hover:bg-white/5 transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => playFromList(song, fromQueue)}
+                  aria-label={`Play ${song.title}`}
+                  className="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/50"
+                >
+                  <span className="text-xs text-purple-300/60 w-4 text-right font-mono shrink-0">
+                    {i + 1}
+                  </span>
+                  <div className="w-8 h-8 rounded-md shrink-0 overflow-hidden">
+                    <SongCover
+                      id={song._id}
+                      title={song.title}
+                      artist={song.artist}
+                      src={song.coverImageUrl}
+                      size="sm"
+                      className="w-full h-full"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white/90 text-xs font-medium truncate">
+                      {song.title.replace(/\.mp3$/i, "")}
+                    </p>
+                    <p className="text-white/40 text-[10px] truncate">
+                      {song.artist}
+                    </p>
+                  </div>
+                </button>
                 {fromQueue && (
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       dispatch(removeFromUpNext(song._id));
-                      showToast({ message: `Removed "${song.title}" from queue`, type: "success" });
+                      showToast({
+                        message: `Removed "${song.title}" from queue`,
+                        type: "success",
+                      });
                     }}
                     aria-label={`Remove ${song.title} from queue`}
                     className="text-white/40 hover:text-red-400 transition-colors shrink-0 p-0.5"

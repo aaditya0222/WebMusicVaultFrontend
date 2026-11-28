@@ -14,6 +14,7 @@ import {
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui/link-pending";
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -63,9 +64,10 @@ export function VerifyEmailForm({
         <Card>
           <CardHeader className="text-center">
             {purpose === "verify-email" && (
-              <Button variant="ghost" asChild className="w-fit -ml-2 mb-2">
+              <Button variant="ghost" asChild className="w-fit -ml-2 mb-2 active:scale-95">
                 <Link href="/signup">
                   <ArrowLeft className="w-4 h-4 mr-1" /> Back
+                  <LinkPending label="Going back" />
                 </Link>
               </Button>
             )}
