@@ -97,9 +97,9 @@ const PlaylistPage = () => {
     };
   }, [dispatch, id]);
 
-  // Initial fetch
+  // Initial fetch — guests can fetch public playlists too (no auth needed)
   useEffect(() => {
-    if (!id || shouldFetchUser || !user) return;
+    if (!id || shouldFetchUser) return;
     const fetchInitialSongs = async () => {
       try {
         dispatch(setLoading(true));
@@ -170,10 +170,9 @@ const PlaylistPage = () => {
     fetchMoreSongs();
   }, [tempTriggerFetch, id, dispatch]);
 
-  return (
-    <ProtectedLayout>
-      <>
-        {/* Header */}
+  const content = (
+    <>
+      {/* Header */}
         <div className="mb-3 sm:mb-6 bg-white/10 px-4 py-3 sm:p-6 rounded-xl sm:rounded-lg shadow-lg">
           <Link
             href={backHref}
@@ -318,9 +317,22 @@ const PlaylistPage = () => {
             <i className="ri-loader-2-line text-purple-300 text-6xl animate-spin" />
           </div>
         )}
-      </>
-    </ProtectedLayout>
+    </>
   );
+
+  if (shouldFetchUser) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
+        <i className="ri-loader-2-line text-purple-300 text-6xl animate-spin" />
+      </div>
+    );
+  }
+
+  // Guests can view public playlists; logged-in users get the protected layout
+  // (edit/delete buttons, etc.)
+  if (!user) return content;
+
+  return <ProtectedLayout>{content}</ProtectedLayout>;
 };
 
 export default PlaylistPage;

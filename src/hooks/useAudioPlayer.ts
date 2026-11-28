@@ -21,7 +21,7 @@ import {
   setShuffleOrder,
   updateShuffleOrder,
   markShufflePlayed,
-} from "../reduxSlices//player.slice";
+} from "../reduxSlices/player.slice";
 import { getSongsByIds } from "../services/song.services";
 
 // Fisher–Yates: unbiased shuffle of an id list (used for the pre-generated
@@ -216,11 +216,14 @@ export const useAudioPlayer = ({
       const time = song.currentTime ?? 0;
       currentTimeRef.current = time;
 
-      // Do not re-render every subscriber for every media timeupdate event.
-      // The player only displays whole seconds, so a quarter-second cadence
-      // keeps the progress UI smooth without flooding Redux during playback.
+      // Always keep the ref fresh (used for position recovery after errors),
+      // but only dispatch to Redux once per second for the progress bar UI.
+      // Whole-second display doesn't need sub-second Redux precision, and
+      // dispatching 4x/sec forces every currentTime subscriber to re-render
+      // constantly during playback.
+      currentTimeRef.current = time;
       if (
-        Math.abs(time - lastTimeDispatchRef.current) >= 0.25 ||
+        Math.abs(time - lastTimeDispatchRef.current) >= 1.0 ||
         song.paused ||
         song.ended
       ) {
