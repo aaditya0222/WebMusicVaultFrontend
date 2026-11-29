@@ -207,7 +207,9 @@ const getMoreDefaultPlaylists = async (): Promise<Playlist[]> => {
 // Playlist shuffle: all song ids of one playlist. Backend guard = owner-or-
 // public, so a private playlist's ids can't be enumerated by strangers.
 const getPlaylistSongIds = async (playlistId: string): Promise<string[]> => {
-  const response = await api.get(`/playlist/${playlistId}/ids`);
+  const response = await api.get(
+    `/playlist/${encodeURIComponent(playlistId)}/ids`,
+  );
   if (response.data.status !== 200) {
     throw new Error(
       response.data.message ??
@@ -220,7 +222,7 @@ const getPlaylistSongIds = async (playlistId: string): Promise<string[]> => {
 // Liked-songs shuffle: all liked song ids of a user. Guests may fetch the
 // OWNER's list (owner-or-own guard); strangers get 401/403.
 const getLikedSongIds = async (userId: string): Promise<string[]> => {
-  const response = await api.get(`/like/${userId}/ids`);
+  const response = await api.get(`/like/${encodeURIComponent(userId)}/ids`);
   if (response.data.status !== 200) {
     throw new Error(
       response.data.message ??

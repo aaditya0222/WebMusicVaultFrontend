@@ -79,8 +79,7 @@ const PlaylistPage = () => {
   const shouldFetchUser = useAppSelector((state) => state.auth.shouldFetchUser);
   const user = useAppSelector((state) => state.auth.user);
   const cachedSongCount = useAppSelector(
-    (state) =>
-      state.song.playlists.personalPlaylists.find((p) => p._id === id)?.songs,
+    (state) => state.song.tempSongs.length,
   );
   const { handlePlayClick } = usePlaySong();
 

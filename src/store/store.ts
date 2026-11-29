@@ -3,6 +3,7 @@ import { persistReducer, persistStore } from "redux-persist";
 import songSlice from "@/reduxSlices/song.slice";
 import authSlice from "@/reduxSlices/auth.slice";
 import playerSlice from "@/reduxSlices/player.slice";
+import shuffleSlice from "@/reduxSlices/shuffle.slice";
 import uiSlice from "@/reduxSlices/ui.slice";
 import maintenanceSlice from "@/reduxSlices/maintenance.slice";
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
@@ -46,6 +47,7 @@ const rootReducer = combineReducers({
   song: songSlice,
   auth: authSlice,
   player: persistReducer(playerPersistConfig, playerSlice),
+  shuffle: shuffleSlice,
   ui: uiSlice,
   maintenance: maintenanceSlice,
 });
