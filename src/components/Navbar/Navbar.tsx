@@ -1,6 +1,5 @@
 "use client";
 import { useState, useRef, useLayoutEffect } from "react";
-import { NavItem } from "./NavItem";
 import { setNavHeight } from "@/reduxSlices/ui.slice";
 import { useAppDispatch, useAppSelector } from "@/store/hook";
 import { logout } from "@/services/auth.services";
@@ -18,10 +17,13 @@ import {
   LogOut,
   LogIn,
   UserPlus,
+  SlidersHorizontal,
+  Check,
 } from "lucide-react";
 import AppLogo from "./AppLogo";
 import Link from "next/link";
 import { toastList } from "@/utils/toastList";
+import { handleSortBy, handleSortOrder } from "@/utils/songUtils";
 
 const bottomNavItems = [
   { name: "Music", to: "/", icon: Home },
@@ -42,17 +44,17 @@ const Navbar = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const navRef = useRef<HTMLDivElement | null>(null);
   const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const sortBy = useAppSelector((state) => state.song.sortBy);
+  const sortOrder = useAppSelector((state) => state.song.sortOrder);
+  const tempSortBy = useAppSelector((state) => state.song.tempSortBy);
+  const tempSortOrder = useAppSelector((state) => state.song.tempSortOrder);
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement | null>(null);
+  const isTempSort = pathname === "/search";
+  const activeSortBy = isTempSort ? tempSortBy : sortBy;
+  const activeSortOrder = isTempSort ? tempSortOrder : sortOrder;
 
   const isSearchActive = pathname === "/search";
-
-  const desktopRoutes = [
-    { name: "Music", to: "/" },
-    { name: "Playlist", to: "/playlist" },
-    { name: "Shuffle", to: "/shuffle" },
-    { name: "Upload", to: "/upload" },
-    { name: "Profile", to: "/me" },
-    { name: "About", to: "/about" },
-  ];
 
   const handleLogout = async () => {
     try {
@@ -79,6 +81,36 @@ const Navbar = () => {
     return () => window.removeEventListener("resize", updateHeight);
   }, [dispatch]);
 
+  useLayoutEffect(() => {
+    if (!sortOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!sortRef.current?.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSortOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [sortOpen]);
+
+  const sortOptions: Array<{ value: sortByT; label: string }> = [
+    ...(isTempSort
+      ? [{ value: "relevance" as sortByT, label: "Relevance" }]
+      : []),
+    { value: "createdAt", label: "Date Added" },
+    { value: "duration", label: "Duration" },
+    { value: "title", label: "Title" },
+    { value: "playCount", label: "Play Count" },
+  ];
+
   return (
     <>
       {/* ── Top navbar — mobile only (hidden on lg where sidebar takes over) ── */}
@@ -89,47 +121,86 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-5 py-3 flex items-center justify-between">
           <AppLogo />
 
-          {/* Desktop nav links */}
-          <ul className="hidden lg:flex items-center space-x-2">
-            <li>
-              <Link
-                href="/search"
-                aria-label="Search"
-                className={`flex items-center justify-center p-1 rounded-lg transition-all duration-200 active:scale-90 active:bg-white/10 ${
-                  isSearchActive
-                    ? "text-white bg-purple-600/40 border border-purple-400/30"
-                    : "text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10"
-                }`}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/search"
+              aria-label="Search songs"
+              className={`h-9 w-9 flex items-center justify-center rounded-lg transition-all duration-150 active:scale-95 ${
+                isSearchActive
+                  ? "text-white bg-purple-600/40"
+                  : "text-zinc-300 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Search size={24} />
+            </Link>
+
+            <div className="relative" ref={sortRef}>
+              <button
+                type="button"
+                aria-label="Open sorting options"
+                aria-expanded={sortOpen}
+                onClick={() => setSortOpen((open) => !open)}
+                className="h-9 w-9 flex items-center justify-center rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 active:scale-95 transition-all duration-150"
               >
-                <Search className="w-6   h-6" />
-              </Link>
-            </li>
-            {desktopRoutes.map((link) => (
-              <li key={link.to}>
-                <NavItem href={link.to} label={link.name} variant="desktop" />
-              </li>
-            ))}
-            {accessToken ? (
-              <li className="pl-2 border-l border-white/10">
-                <button
-                  onClick={handleLogout}
-                  aria-label="Log out of your account"
-                  className="px-3 py-1.5 text-sm font-medium text-red-400 hover:text-red-300 active:scale-95 transition-all duration-150"
-                >
-                  Logout
-                </button>
-              </li>
-            ) : (
-              <>
-                <li>
-                  <NavItem href="/login" label="Login" variant="desktop" />
-                </li>
-                <li>
-                  <NavItem href="/signup" label="Register" variant="desktop" />
-                </li>
-              </>
-            )}
-          </ul>
+                <SlidersHorizontal size={24} />
+              </button>
+
+              {sortOpen && (
+                <div className="absolute right-0 top-full mt-2 w-64 z-[80] rounded-xl border border-purple-500/20 bg-[#17142b] shadow-2xl shadow-black/50 p-3">
+                  <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                    Sort by
+                  </p>
+                  <div className="space-y-0.5">
+                    {sortOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() =>
+                          handleSortBy(option.value, dispatch, isTempSort)
+                        }
+                        className={`w-full h-9 px-2 rounded-lg flex items-center justify-between text-sm transition-colors ${
+                          activeSortBy === option.value
+                            ? "text-white bg-purple-600/30"
+                            : "text-zinc-300 hover:text-white hover:bg-white/5"
+                        }`}
+                      >
+                        <span>{option.label}</span>
+                        {activeSortBy === option.value && (
+                          <Check size={15} className="text-purple-300" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeSortBy !== "relevance" && (
+                    <>
+                      <p className="px-2 pt-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                        Order
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(["asc", "desc"] as sortOrderT[]).map((order) => (
+                          <button
+                            key={order}
+                            type="button"
+                            onClick={() =>
+                              handleSortOrder(order, dispatch, isTempSort)
+                            }
+                            className={`h-9 rounded-lg text-sm font-medium transition-all ${
+                              activeSortOrder === order
+                                ? "bg-purple-600 text-white"
+                                : "bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white"
+                            }`}
+                          >
+                            {order === "asc" ? "Asc" : "Desc"}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </nav>
 

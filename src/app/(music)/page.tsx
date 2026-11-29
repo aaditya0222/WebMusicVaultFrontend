@@ -57,7 +57,7 @@ const MusicPage: React.FC = () => {
       try {
         const song = await getSongWithId(songId);
         dispatch(setPlayingSong(song));
-                dispatch(setPlaying(true));
+        dispatch(setPlaying(true));
         dispatch(setMiniPanelOpen(true));
       } catch (err) {
         console.error("Deep-link: failed to fetch song", err);
@@ -92,6 +92,8 @@ const MusicPage: React.FC = () => {
         HandleSortOrder={(sortOrder) => handleSortOrder(sortOrder, dispatch)}
         sortOrder={sortOrder}
         sortBy={sortBy}
+        showSort={true}
+        classname={"-mt-2"}
       />
 
       {/* Song List */}

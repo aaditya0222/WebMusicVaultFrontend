@@ -100,7 +100,14 @@ const UpNextSection = ({ bgColor = "#1a0635" }: { bgColor?: string }) => {
     ? upNextQueue.slice(0, MAX_UP_NEXT_QUEUE_SIZE)
     : upcoming;
 
-  if (!nextSong) return null;
+  if (!nextSong) {
+    return (
+      <div className="flex flex-col items-center py-8 text-white/60">
+        <p className="text-xs uppercase tracking-wider">No song available</p>
+        <p className="mt-2 text-sm opacity-50">No upcoming song</p>
+      </div>
+    );
+  }
 
   return (
     <div

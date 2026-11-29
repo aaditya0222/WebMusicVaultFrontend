@@ -1,13 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 const AppLogo = () => {
-  const pathname = usePathname();
-  const isSearchActive = pathname === "/search";
-
   return (
     <>
       <Link
@@ -32,18 +27,6 @@ const AppLogo = () => {
         <span className="hidden lg:inline font-semibold text-2xl tracking-tight text-zinc-300 group-hover:text-white transition-colors duration-300">
           WebMusicVault
         </span>
-      </Link>
-
-      <Link
-        href="/search"
-        aria-label="Search"
-        className={`lg:hidden flex items-center justify-center p-1 rounded-lg transition-all duration-150 active:scale-90 active:bg-white/10 ${
-          isSearchActive
-            ? "text-white bg-purple-600/40 border border-purple-400/30"
-            : "text-zinc-300 hover:text-white hover:bg-white/5 border border-transparent"
-        }`}
-      >
-        <Search className="w-6 h-6" />
       </Link>
     </>
   );

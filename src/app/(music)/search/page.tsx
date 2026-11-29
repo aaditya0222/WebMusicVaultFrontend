@@ -225,6 +225,8 @@ const SearchPage: React.FC = () => {
         }
         sortOrder={tempSortOrder}
         sortBy={tempSortBy}
+        showSort={true}
+        showSearch={false}
       />
       {/* ── Results Header ── */}
       {hasSearched && (

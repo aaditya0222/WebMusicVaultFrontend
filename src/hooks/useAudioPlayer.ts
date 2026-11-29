@@ -21,6 +21,7 @@ import {
   setShuffleOrder,
   updateShuffleOrder,
   markShufflePlayed,
+  setMiniPanelOpen,
 } from "../reduxSlices/player.slice";
 import { getSongsByIds } from "../services/song.services";
 
@@ -340,17 +341,25 @@ export const useAudioPlayer = ({
     dispatch(setPlaying(true));
     return true;
   }
+
+  function stopPlayOperation() {
+    dispatch(setPlayingSong(null));
+    dispatch(setPlaying(false));
+    dispatch(setMiniPanelOpen(false));
+    dispatch(setExpandedPanelOpen(false));
+  }
   // New: Handle when current song ends, play next if available
   function handleAudioEnded() {
     if (playFromUpNextQueue()) return;
     if (!playingSong) return;
 
-    const currentIndex = songs.findIndex((s) => s._id === playingSong._id);
-    if (currentIndex === -1) {
-      dispatch(setPlayingSong(null));
-      dispatch(setPlaying(false));
+    const currentIndex = songs.findIndex((s) => s._id === playingSong?._id);
+
+    if (currentIndex === -1 && repeat !== "single") {
+      stopPlayOperation();
       return;
     }
+
     //All cases when shuffle is false
     if (!shuffle) {
       if (repeat === "single") {
@@ -361,9 +370,8 @@ export const useAudioPlayer = ({
         return;
       }
       if (repeat === "noRepeat") {
-        dispatch(setPlayingSong(null));
+        stopPlayOperation();
         dispatch(setRepeat("repeat"));
-        dispatch(setPlaying(false));
         return;
       }
       if (repeat === "repeat") {
@@ -387,11 +395,15 @@ export const useAudioPlayer = ({
           audioRef.current.currentTime = 0;
         }
         dispatch(setPlaying(true));
+        // Reset played set so the same song can be replayed
+        dispatch(markShufflePlayed(playingSong?._id || ""));
         return;
       }
       if (repeat === "noRepeat") {
         dispatch(setPlayingSong(null));
         dispatch(setPlaying(false));
+        dispatch(setMiniPanelOpen(false));
+        dispatch(setExpandedPanelOpen(false));
         dispatch(setRepeat("repeat"));
         return;
       }
@@ -408,9 +420,7 @@ export const useAudioPlayer = ({
 
     const currentIndex = songs.findIndex((s) => s._id === playingSong?._id);
     if (currentIndex === -1) {
-      dispatch(setPlayingSong(null));
-      dispatch(setExpandedPanelOpen(false));
-      dispatch(setPlaying(false));
+      stopPlayOperation();
       return;
     }
 
@@ -474,7 +484,7 @@ export const useAudioPlayer = ({
   const moveToPreviousSong = () => {
     const currentIndex = songs.findIndex((s) => s._id === playingSong?._id);
     if (currentIndex === -1) {
-      dispatch(setPlayingSong(null));
+      stopPlayOperation();
       return;
     }
 

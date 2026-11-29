@@ -9,7 +9,6 @@ import { clearAuth } from "@/reduxSlices/auth.slice";
 import { useRouter } from "next/navigation";
 import {
   Home,
-  Search,
   ListMusic,
   Shuffle,
   Info,
@@ -25,7 +24,6 @@ import Image from "next/image";
 
 const navItems = [
   { name: "Music", to: "/", icon: Home },
-  { name: "Search", to: "/search", icon: Search },
   { name: "Playlist", to: "/playlist", icon: ListMusic },
   { name: "Shuffle", to: "/shuffle", icon: Shuffle },
   { name: "Upload", to: "/upload", icon: CloudUpload },
