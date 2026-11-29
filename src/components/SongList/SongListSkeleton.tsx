@@ -8,7 +8,7 @@ interface SongListSkeletonProps {
 
 const SongListSkeleton: React.FC<SongListSkeletonProps> = ({ rows = 5 }) => {
   return (
-    <div className="space-y-4 p-2 md:p-4">
+    <div className="space-y-4 p-2 md:p-4 -mt-2">
       {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
