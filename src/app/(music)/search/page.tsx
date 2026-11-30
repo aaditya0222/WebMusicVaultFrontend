@@ -234,6 +234,7 @@ const SearchPage: React.FC = () => {
         sortBy={tempSortBy}
         showSort={true}
         showSearch={false}
+        classname="mt-2"
       />
       {/* ── Results Header ── */}
       {hasSearched && (

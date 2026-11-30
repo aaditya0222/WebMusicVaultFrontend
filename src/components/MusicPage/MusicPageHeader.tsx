@@ -56,7 +56,7 @@ const MusicHeader: React.FC<MusicPageHeaderProps> = ({
 
   return (
     <div
-      className={`flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 mt-3 ${classname}`}
+      className={`flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4 ${classname}`}
     >
       <div className="hidden lg:flex items-center gap-3">
         <h2 className="text-2xl font-extrabold text-white tracking-tight">
