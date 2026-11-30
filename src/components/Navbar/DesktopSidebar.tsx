@@ -17,6 +17,7 @@ import {
   LogIn,
   UserPlus,
   LogOut,
+  Search,
 } from "lucide-react";
 import { toastList } from "@/utils/toastList";
 import { useEffect, useState } from "react";
@@ -24,6 +25,7 @@ import Image from "next/image";
 
 const navItems = [
   { name: "Music", to: "/", icon: Home },
+  { name: "Search", to: "/search", icon: Search },
   { name: "Playlist", to: "/playlist", icon: ListMusic },
   { name: "Shuffle", to: "/shuffle", icon: Shuffle },
   { name: "Upload", to: "/upload", icon: CloudUpload },
